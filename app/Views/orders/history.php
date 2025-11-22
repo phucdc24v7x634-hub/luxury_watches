@@ -59,6 +59,29 @@
                             <a href="/orders/<?= $order->id ?>" class="btn btn-sm btn-outline-primary">
                                 <i class="fas fa-eye me-1"></i>Xem
                             </a>
+                            
+                            <?php 
+                            $cancellable = $order->status === 'pending' || $order->status === 'confirmed' || $order->status === 'shipped';
+                            if ($cancellable): 
+                            ?>
+                                <form action="/orders/cancel/<?= $order->id ?>" method="POST" style="display: inline;">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                            onclick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng #<?= $order->order_number ?> này?');">
+                                        <i class="fas fa-times me-1"></i>Hủy
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                            <?php if ($order->status === 'cancelled' || $order->status === 'delivered'): ?>
+                                <form action="/orders/delete/<?= $order->id ?>" method="POST" style="display: inline;">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" 
+                                            onclick="return confirm('Bạn có chắc chắn muốn xóa đơn hàng #<?= $order->order_number ?> khỏi lịch sử? Thao tác này không thể hoàn tác!');">
+                                        <i class="fas fa-trash me-1"></i>Xóa
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+
                         </td>
                     </tr>
                     <?php endforeach; ?>

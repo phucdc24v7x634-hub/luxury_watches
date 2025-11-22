@@ -90,7 +90,7 @@
                                             <td><?= date('d/m/Y', strtotime($user->created_at)) ?></td>
                                             <td>
                                                 <div class="btn-group btn-group-sm">
-                                                    <a href="/profile" class="btn btn-outline-primary">
+                                                    <a href="/admin/users/show/<?= $user->id ?>" class="btn btn-outline-primary">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
                                                     <?php if ($user->id != ($_SESSION['user_id'] ?? 0)): ?>

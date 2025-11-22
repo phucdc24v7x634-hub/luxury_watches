@@ -1,7 +1,38 @@
 <?php $this->layout('layouts/default', ['title' => $title]) ?>
-
 <?php $this->start('page') ?>
+
+<?php if (!empty($success)): ?>
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <?= $success ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <script>
+        setTimeout(() => {
+            const alert = document.querySelector('.alert');
+            if (alert) {
+                bootstrap.Alert.getOrCreateInstance(alert).close();
+            }
+        }, 3000);
+    </script>
+<?php endif; ?>
+
+<?php if (!empty($errors) && is_string($errors)): ?>
+    <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+        <?= $errors ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <script>
+        setTimeout(() => {
+            const alert = document.querySelector('.alert');
+            if (alert) {
+                bootstrap.Alert.getOrCreateInstance(alert).close();
+            }
+        }, 3000);
+    </script>
+<?php endif; ?>
+
 <div class="row">
+
     <div class="col-lg-4">
         <div class="card">
             <div class="card-body text-center">
@@ -82,7 +113,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Cập Nhật Thông Tin</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật thông tin</button>
                 </form>
             </div>
         </div>
@@ -91,7 +122,7 @@
         <?php if (!empty($recentOrders)): ?>
         <div class="card mt-4">
             <div class="card-header">
-                <h5 class="mb-0">Đơn Hàng Gần Đây</h5>
+                <h5 class="mb-0">Đơn hàng gần đây</h5>
             </div>
             <div class="card-body">
                 <div class="list-group list-group-flush">
@@ -111,7 +142,7 @@
                     <?php endforeach; ?>
                 </div>
                 <div class="text-center mt-3">
-                    <a href="/orders" class="btn btn-outline-primary">Xem Tất Cả Đơn Hàng</a>
+                    <a href="/orders" class="btn btn-outline-primary">Xem tất cả đơn hàng</a>
                 </div>
             </div>
         </div>

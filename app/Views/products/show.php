@@ -1,10 +1,100 @@
 <?php $this->layout('layouts/default', ['title' => $title]) ?>
 
 <?php $this->start('page') ?>
+<?php if (isset($_SESSION['alert'])): ?>
+    <div class="alert alert-<?= $_SESSION['alert']['type'] ?> alert-dismissible fade show mt-3" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas <?= 
+                $_SESSION['alert']['type'] === 'success' ? 'fa-check-circle' : 
+                ($_SESSION['alert']['type'] === 'warning' ? 'fa-exclamation-triangle' : 'fa-times-circle')
+            ?> me-2"></i>
+            <span><?= $_SESSION['alert']['message'] ?></span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const alertElement = document.querySelector('.alert');
+            if (alertElement) {
+                setTimeout(() => {
+                    if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                        const alert = bootstrap.Alert.getOrCreateInstance(alertElement);
+                        alert.close();
+                    }
+                }, 4000);
+            }
+        });
+    </script>
+    <?php unset($_SESSION['alert']); ?>
+<?php endif; ?>
+<?php if (!empty($success)): ?>
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <?= $success ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const alertElement = document.querySelector('.alert-success');
+            if (alertElement) {
+                if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                    setTimeout(() => {
+                        const alert = bootstrap.Alert.getOrCreateInstance(alertElement);
+                        if (alert) {
+                            alert.close();
+                        }
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+<?php endif; ?>
+
+<?php if (!empty($errors) && is_string($errors)): ?>
+    <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+        <?= $errors ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const alertElement = document.querySelector('.alert-warning');
+            if (alertElement) {
+                if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                    setTimeout(() => {
+                        const alert = bootstrap.Alert.getOrCreateInstance(alertElement);
+                        if (alert) {
+                            alert.close();
+                        }
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+<?php endif; ?>
+<?php if (!empty($errors) && is_string($errors)): ?>
+    <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+        <?= $errors ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const alertElement = document.querySelector('.alert-warning');
+            if (alertElement) {
+                if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                    setTimeout(() => {
+                        const alert = bootstrap.Alert.getOrCreateInstance(alertElement);
+                        if (alert) {
+                            alert.close();
+                        }
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+<?php endif; ?>
 <div class="row mb-5">
     <div class="col-md-6">
         <div class="product-images">
-            <img src="<?= asset($product->image ?: 'images/default-watch.jpg') ?>" class="img-fluid rounded mb-3" alt="<?= $this->e($product->name) ?>" id="main-image">
+            <img src="<?= asset($product->image ?: 'images/default-watch.jpg') ?>" class="img-fluid rounded mb-3" style="height:600px;width:500px;object-fit:cover;" alt="<?= $this->e($product->name) ?>" id="main-image" >
             
             <?php if (!empty($product->getGallery())): ?>
             <div class="row">
@@ -55,7 +145,7 @@
                     <strong>Danh mục:</strong> <?= $this->e($product->category()->name ?? 'N/A') ?>
                 </div>
                 <div class="col-6">
-                    <strong>SKU:</strong> <?= $this->e($product->sku) ?>
+                    <strong>Mã sản phẩm:</strong> <?= $this->e($product->sku) ?>
                 </div>
                 <div class="col-6">
                     <strong>Tình trạng:</strong>
@@ -67,13 +157,13 @@
         </div>
 
         <div class="product-description mb-4">
-            <h5>Mô Tả Sản Phẩm</h5>
+            <h5>Mô tả sản phẩm:</h5>
             <p><?= nl2br($this->e($product->description)) ?></p>
         </div>
 
         <?php if (!empty($product->getFeatures())): ?>
         <div class="product-features mb-4">
-            <h5>Đặc Điểm Nổi Bật</h5>
+            <h5>Đặc điểm nổi bật</h5>
             <ul>
                 <?php foreach ($product->getFeatures() as $feature): ?>
                 <li><?= $this->e($feature) ?></li>
@@ -82,7 +172,7 @@
         </div>
         <?php endif; ?>
 
-        <form action="/cart/add" method="POST" class="add-to-cart-form">
+        <form action="/cart/add" method="POST" class="d-grid">
             <?= csrf_field() ?>
             <input type="hidden" name="product_id" value="<?= $product->id ?>">
             
@@ -98,17 +188,13 @@
                     </div>
                 </div>
                 <div class="col">
-                    <span class="text-muted"><?= $product->stock ?> sản phẩm có sẵn</span>
+                    <span class="text-muted"><?= $product->stock ?> Sản phẩm có sẵn</span>
                 </div>
             </div>
-
             <div class="d-grid gap-2 d-md-flex">
-                <button type="submit" class="btn btn-primary btn-lg flex-fill" <?= $product->stock == 0 ? 'disabled' : '' ?>>
+                <button type="submit" class="btn btn-primary" <?= $product->stock == 0 ? 'disabled' : '' ?>>
                     <i class="fas fa-shopping-cart me-2"></i>
-                    <?= $product->stock == 0 ? 'Hết Hàng' : 'Thêm Vào Giỏ Hàng' ?>
-                </button>
-                <button type="button" class="btn btn-outline-secondary btn-lg">
-                    <i class="fas fa-heart me-2"></i>Yêu Thích
+                    <?= $product->stock == 0 ? 'Hết hàng' : 'Thêm vào giỏ hàng' ?>
                 </button>
             </div>
         </form>
@@ -118,10 +204,12 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Đánh Giá Sản Phẩm</h5>
-            </div>
-            <div class="card-body">
+                 <h5 class="mb-4">Tất cả đánh giá</h5>
              <?php if (count($reviews) > 0): ?>
+                    <?php 
+                    $currentUserId = auth() ? \App\Middleware\Auth::user()->id : null;
+                    ?>
+                    
                     <?php foreach ($reviews as $review): ?>
                     <div class="review-item border-bottom pb-3 mb-3">
                         <div class="d-flex justify-content-between">
@@ -133,77 +221,30 @@
                             <i class="fas fa-star <?= $i <= $review->rating ? 'text-warning' : 'text-muted' ?>"></i>
                             <?php endfor; ?>
                         </div>
-                        <h6><?= $this->e($review->title) ?></h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0"><?= $this->e($review->title) ?></h6>
+                            
+                            <?php if ($currentUserId && $currentUserId == $review->user_id): ?>
+                                <form action="/reviews/delete/<?= $review->id ?>" method="POST" style="display: inline;">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                            onclick="return confirm('Bạn có chắc muốn xóa đánh giá này?')">
+                                        <i class="fas fa-trash"></i> Xóa
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                        
                         <p class="mb-0"><?= $this->e($review->comment) ?></p>
                     </div>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <p class="text-muted text-center py-3">Chưa có đánh giá nào cho sản phẩm này.</p>
                 <?php endif; ?>
-                <?php if (auth()): ?>
-                <div class="mt-4">
-                    <h6>Thêm Đánh Giá Của Bạn</h6>
-                    <form action="/reviews" method="POST">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="product_id" value="<?= $product->id ?>">
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Đánh giá</label>
-                            <div class="rating-input">
-                                <?php for ($i = 1; $i <= 5; $i++): ?>
-                                <input type="radio" name="rating" value="<?= $i ?>" id="rating-<?= $i ?>" required>
-                                <label for="rating-<?= $i ?>" class="star-label"><i class="fas fa-star"></i></label>
-                                <?php endfor; ?>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Tiêu đề</label>
-                            <input type="text" name="title" class="form-control" required>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Nội dung đánh giá</label>
-                            <textarea name="comment" class="form-control" rows="3" required></textarea>
-                        </div>
-                        
-                        <button type="submit" class="btn btn-primary">Gửi Đánh Giá</button>
-                    </form>
-                </div>
-                <?php else: ?>
-                <div class="text-center py-3">
-                    <p>Vui lòng <a href="/login">đăng nhập</a> để đánh giá sản phẩm này.</p>
-                </div>
-                <?php endif; ?>
             </div>
         </div>
     </div>
 </div>
-<?php if (count($relatedProducts) > 0): ?>
-<div class="row mt-5">
-    <div class="col-12">
-        <h3 class="mb-4">Sản Phẩm Liên Quan</h3>
-        <div class="row">
-            <?php foreach ($relatedProducts as $relatedProduct): ?>
-            <div class="col-lg-3 col-md-6 mb-4">
-                <div class="card product-card h-100">
-                    <img src="<?= asset($relatedProduct->image ?: 'images/default-watch.jpg') ?>" class="card-img-top" alt="<?= $this->e($relatedProduct->name) ?>">
-                    <div class="card-body">
-                        <h6 class="card-title"><?= $this->e($relatedProduct->name) ?></h6>
-                        <div class="price">
-                            <span class="text-primary"><?= number_format($relatedProduct->price, 0, ',', '.') ?>₫</span>
-                        </div>
-                    </div>
-                    <div class="card-footer bg-transparent">
-                        <a href="/products/<?= $relatedProduct->id ?>" class="btn btn-outline-primary w-100">Xem Chi Tiết</a>
-                    </div>
-                </div>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</div>
-<?php endif; ?>
 <?php $this->stop() ?>
 
 <?php $this->start('page_specific_js') ?>
@@ -212,7 +253,6 @@ $(document).ready(function() {
     $('.gallery-thumb').click(function() {
         $('#main-image').attr('src', $(this).data('image'));
     });
-
     $('.quantity-plus').click(function() {
         var input = $(this).siblings('.quantity-input');
         var max = parseInt(input.attr('max'));
@@ -240,6 +280,8 @@ $(document).ready(function() {
 .gallery-thumb {
     cursor: pointer;
     transition: opacity 0.3s;
+    border: 1px solid #dee2e6; 
+    padding: 0.25rem;
 }
 .gallery-thumb:hover {
     opacity: 0.7;

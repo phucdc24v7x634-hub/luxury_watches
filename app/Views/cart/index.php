@@ -3,7 +3,7 @@
 <?php $this->start('page') ?>
 <div class="row">
     <div class="col-12">
-        <h1 class="h2 mb-4">Giỏ Hàng</h1>
+        <h1 class="h2 mb-4">Giỏ hàng</h1>
     </div>
 </div>
 
@@ -12,7 +12,7 @@
     <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
     <h3>Giỏ hàng của bạn đang trống</h3>
     <p class="text-muted mb-4">Hãy khám phá các sản phẩm và thêm vào giỏ hàng!</p>
-    <a href="/products" class="btn btn-primary btn-lg">Tiếp Tục Mua Sắm</a>
+    <a href="/products" class="btn btn-primary btn-lg">Tiếp tục mua sắm</a>
 </div>
 <?php else: ?>
 <div class="row">
@@ -64,11 +64,11 @@
                 <?php endforeach; ?>
 
                 <div class="d-flex justify-content-between mt-3">
-                    <a href="/products" class="btn btn-outline-primary">Tiếp Tục Mua Sắm</a>
+                    <a href="/products" class="btn btn-outline-primary">Tiếp tục mua sắm</a>
                     <form action="/cart/clear" method="POST">
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')">
-                            Xóa Giỏ Hàng
+                            Xóa tất cả giỏ hàng
                         </button>
                     </form>
                 </div>
@@ -80,7 +80,7 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Tóm Tắt Đơn Hàng</h5>
+                <h5 class="mb-0">Tóm tắt đơn hàng</h5>
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
@@ -97,7 +97,7 @@
                     <strong id="total"><?= number_format($totalAmount, 0, ',', '.') ?>₫</strong>
                 </div>
                 
-                <a href="/checkout" class="btn btn-primary w-100 btn-lg">Tiến Hành Thanh Toán</a>
+                <a href="/checkout" class="btn btn-primary w-100 btn-lg">Thanh toán</a>
                 
                 <div class="mt-3 text-center">
                     <small class="text-muted">

@@ -151,7 +151,24 @@ class AdminController extends Controller {
     $_SESSION['success'] = 'Thêm sản phẩm thành công!';
     $this->redirect('/admin/products');
 }
+public function showOrder($id) {
+    $order = Order::find($id);
+    
+    if (!$order) {
+        $_SESSION['error'] = 'Không tìm thấy đơn hàng!';
+        $this->redirect('/admin/orders');
+        return;
+    }
+    $orderItems = $order->items();
+    $user = $order->user();
 
+    echo $this->views->render('admin/order_detail', [
+        'title' => 'Chi tiết đơn hàng #' . $order->order_number . ' - Luxury Watches',
+        'order' => $order,
+        'orderItems' => $orderItems,
+        'user' => $user
+    ]);
+}
 public function updateProduct($id) {
     $product = Product::find($id);
     
@@ -302,4 +319,29 @@ public function updateProduct($id) {
 
         $this->redirect('/admin/users');
     }
+    public function showUser($id) {
+    $user = User::find($id);
+    
+    if (!$user) {
+        $_SESSION['error'] = 'Không tìm thấy người dùng!';
+        $this->redirect('/admin/users');
+        return;
+    }
+    $orders = $user->orders();
+    $totalOrders = count($orders);
+    $totalSpent = 0;
+    foreach ($orders as $order) {
+        if ($order->status === 'delivered') {
+            $totalSpent += $order->total_amount;
+        }
+    }
+
+    echo $this->views->render('admin/user_detail', [
+        'title' => 'Chi tiết người dùng - ' . $user->username . ' - Luxury Watches',
+        'user' => $user,
+        'orders' => $orders,
+        'totalOrders' => $totalOrders,
+        'totalSpent' => $totalSpent
+    ]);
+}
 }

@@ -5,7 +5,7 @@
     <div class="col-lg-3">
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0">Bộ Lọc</h5>
+                <h5 class="mb-0">Bộ lọc</h5>
             </div>
             <div class="card-body">
                 <form method="GET" action="/products">
@@ -35,7 +35,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Sắp Xếp</label>
+                        <label class="form-label fw-bold">Sắp xếp</label>
                         <select name="sort" class="form-select">
                             <option value="newest" <?= $sortBy == 'newest' ? 'selected' : '' ?>>Mới nhất</option>
                             <option value="price_low" <?= $sortBy == 'price_low' ? 'selected' : '' ?>>Giá thấp đến cao</option>
@@ -44,8 +44,8 @@
                         </select>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Áp Dụng</button>
-                    <a href="/products" class="btn btn-outline-secondary w-100 mt-2">Xóa Bộ Lọc</a>
+                    <button type="submit" class="btn btn-primary w-100">Áp dụng</button>
+                    <a href="/products" class="btn btn-outline-secondary w-100 mt-2">Xóa bộ lọc</a>
                 </form>
             </div>
         </div>
@@ -63,7 +63,7 @@
             <i class="fas fa-search fa-3x text-muted mb-3"></i>
             <h4>Không tìm thấy sản phẩm nào</h4>
             <p class="text-muted">Hãy thử điều chỉnh bộ lọc hoặc tìm kiếm với từ khóa khác</p>
-            <a href="/products" class="btn btn-primary">Xem Tất Cả Sản Phẩm</a>
+            <a href="/products" class="btn btn-primary">Xem tất cả sản phẩm</a>
         </div>
         <?php else: ?>
         <div class="row">
@@ -75,7 +75,7 @@
                     <?php endif; ?>
                     
                     <?php if ($product->stock == 0): ?>
-                    <span class="badge bg-secondary position-absolute top-0 end-0 m-2">Hết Hàng</span>
+                    <span class="badge bg-secondary position-absolute top-0 end-0 m-2">Hết hàng</span>
                     <?php endif; ?>
 
                     <img src="<?= asset($product->image ?: 'images/default-watch.jpg') ?>" class="card-img-top" alt="<?= $this->e($product->name) ?>" style="height: 200px; object-fit: cover;">
@@ -109,10 +109,10 @@
                             <?= csrf_field() ?>
                             <input type="hidden" name="product_id" value="<?= $product->id ?>">
                             <button type="submit" class="btn btn-primary" <?= $product->stock == 0 ? 'disabled' : '' ?>>
-                                <?= $product->stock == 0 ? 'Hết Hàng' : 'Thêm Vào Giỏ' ?>
+                                <?= $product->stock == 0 ? 'Hết hàng' : 'Thêm vào giỏ hàng' ?>
                             </button>
                         </form>
-                        <a href="/products/<?= $product->id ?>" class="btn btn-outline-secondary mt-2 w-100">Xem Chi Tiết</a>
+                        <a href="/products/<?= $product->id ?>" class="btn btn-outline-secondary mt-2 w-100">Xem chi tiết</a>
                     </div>
                 </div>
             </div>

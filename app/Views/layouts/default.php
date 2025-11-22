@@ -54,18 +54,18 @@
                                 <?= $this->e(auth()->full_name ?: auth()->username) ?>
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-user me-2"></i>Hồ Sơ</a></li>
-                                <li><a class="dropdown-item" href="/orders"><i class="fas fa-history me-2"></i>Đơn Hàng</a></li>
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-user me-2"></i>Hồ sơ</a></li>
+                                <li><a class="dropdown-item" href="/orders"><i class="fas fa-history me-2"></i>Đơn hàng</a></li>
                                 <?php if (is_admin()): ?>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="/admin"><i class="fas fa-cog me-2"></i>Quản Trị</a></li>
+                                    <li><a class="dropdown-item" href="/admin"><i class="fas fa-cog me-2"></i>Quản trị</a></li>
                                 <?php endif; ?>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form action="/logout" method="POST" class="d-inline">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="dropdown-item">
-                                            <i class="fas fa-sign-out-alt me-2"></i>Đăng Xuất
+                                            <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
                                         </button>
                                     </form>
                                 </li>
@@ -73,17 +73,17 @@
                         </li>
                     <?php else: ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="/login">Đăng Nhập</a>
+                            <a class="nav-link" href="/login">Đăng nhập</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="/register">Đăng Ký</a>
+                            <a class="nav-link" href="/register">Đăng ký</a>
                         </li>
                     <?php endif; ?>
                     
                     <li class="nav-item">
                         <a class="nav-link position-relative" href="/cart">
                             <i class="fas fa-shopping-cart"></i>
-                            Giỏ Hàng
+                            Giỏ hàng
                            <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
                             <?= $cart_count ?>
                         </span>
@@ -156,15 +156,15 @@
                 <div class="col-md-3">
                     <h5>Liên Hệ</h5>
                     <p>
-                        <i class="fas fa-map-marker-alt me-2"></i>123 Đường ABC, Quận 1, TP.HCM<br>
-                        <i class="fas fa-phone me-2"></i>(028) 1234 5678<br>
+                        <i class="fas fa-map-marker-alt me-2"></i>Xã Thạnh Phú, Vĩnh Long<br>
+                        <i class="fas fa-phone me-2"></i>66669999<br>
                         <i class="fas fa-envelope me-2"></i>info@luxurywatches.com
                     </p>
                 </div>
             </div>
             <hr>
             <div class="text-center">
-                <p>&copy; 2024 Luxury Watches. Tất cả các quyền được bảo lưu.</p>
+                <p>&copy; 2025 Luxury Watches. Sinh viên thực hiện DC24V7X634-Võ Trọng Phúc & DC24V7X418-Điền Thị Hồng Ngọc</p>
             </div>
         </div>
     </footer>

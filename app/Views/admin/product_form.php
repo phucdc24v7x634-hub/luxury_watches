@@ -158,7 +158,7 @@
                             <div class="d-flex justify-content-between">
                                 <a href="/admin/products" class="btn btn-secondary">Quay lại</a>
                                 <button type="submit" class="btn btn-primary">
-                                    <?= isset($product) ? 'Cập nhật' : 'Thêm' ?> Sản Phẩm
+                                    <?= isset($product) ? 'Cập nhật' : 'Thêm' ?> sản phẩm
                                 </button>
                             </div>
                         </form>

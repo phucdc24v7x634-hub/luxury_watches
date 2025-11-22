@@ -55,14 +55,13 @@
             <div class="card-body">
                 <div class="mb-4">
                     <h6><i class="fas fa-map-marker-alt text-primary me-2"></i>Địa Chỉ</h6>
-                    <p class="text-muted">123 Đường ABC, Quận 1, TP. Hồ Chí Minh</p>
+                    <p class="text-muted">Xã Thạnh Phú, Vĩnh Long</p>
                 </div>
 
                 <div class="mb-4">
                     <h6><i class="fas fa-phone text-primary me-2"></i>Điện Thoại</h6>
-                    <p class="text-muted">(028) 1234 5678</p>
+                    <p class="text-muted">66669999</p>
                 </div>
-
                 <div class="mb-4">
                     <h6><i class="fas fa-envelope text-primary me-2"></i>Email</h6>
                     <p class="text-muted">info@luxurywatches.com</p>

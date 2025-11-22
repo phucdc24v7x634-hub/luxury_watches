@@ -3,7 +3,7 @@ namespace App\Models;
 
 class Review extends Model {
     protected $table = 'reviews';
-    protected $fillable = ['product_id', 'user_id', 'rating', 'title', 'comment', 'status'];
+    protected $fillable = ['product_id', 'user_id', 'rating', 'title', 'comment'];
 
     public function product() {
         return Product::find($this->product_id);
@@ -14,6 +14,6 @@ class Review extends Model {
     }
 
     public function isApproved() {
-        return $this->status === 'approved';
+        return true;
     }
 }

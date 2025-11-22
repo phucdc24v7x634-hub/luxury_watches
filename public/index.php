@@ -22,6 +22,7 @@ $router->get('/admin/products', [App\Controllers\AdminController::class, 'produc
 $router->get('/admin/orders', [App\Controllers\AdminController::class, 'orders']);
 $router->get('/admin/users', [App\Controllers\AdminController::class, 'users']);
 $router->get('/admin/products/create', [App\Controllers\AdminController::class, 'createProduct']);
+$router->get('/admin/orders/(\d+)', [App\Controllers\AdminController::class, 'showOrder']);
 $router->post('/admin/products', [App\Controllers\AdminController::class, 'storeProduct']);
 $router->get('/admin/products/edit/(\d+)', [App\Controllers\AdminController::class, 'editProduct']);
 $router->post('/admin/products/update/(\d+)', [App\Controllers\AdminController::class, 'updateProduct']);
@@ -30,6 +31,7 @@ $router->post('/admin/orders/update/(\d+)', [App\Controllers\AdminController::cl
 $router->post('/admin/orders/delete/(\d+)', [App\Controllers\AdminController::class, 'deleteOrder']);
 $router->post('/admin/users/update/(\d+)', [App\Controllers\AdminController::class, 'updateUserRole']);
 $router->post('/admin/users/delete/(\d+)', [App\Controllers\AdminController::class, 'deleteUser']);
+$router->get('/admin/users/show/(\d+)', [App\Controllers\AdminController::class, 'showUser']);
 $router->get('/', [App\Controllers\HomeController::class, 'index']);
 $router->get('/about', [App\Controllers\HomeController::class, 'about']);
 $router->get('/contact', [App\Controllers\HomeController::class, 'contact']);
@@ -46,8 +48,11 @@ $router->get('/checkout', [App\Controllers\OrderController::class, 'checkout']);
 $router->post('/orders', [App\Controllers\OrderController::class, 'placeOrder']);
 $router->get('/orders/(\d+)', [App\Controllers\OrderController::class, 'show']);
 $router->get('/orders', [App\Controllers\OrderController::class, 'history']);
+$router->get('/orders/history', [App\Controllers\OrderController::class, 'history']);
 $router->post('/orders/cancel/(\d+)', [App\Controllers\OrderController::class, 'cancel']);
+$router->post('/orders/delete/(\d+)', [App\Controllers\OrderController::class, 'delete']);
 $router->post('/reviews', [App\Controllers\ReviewController::class, 'store']);
+$router->post('/reviews/delete/(\d+)', [App\Controllers\ReviewController::class, 'delete']); 
 $router->set404(function() {
     http_response_code(404);
     echo "404 - Page Not Found<br>";

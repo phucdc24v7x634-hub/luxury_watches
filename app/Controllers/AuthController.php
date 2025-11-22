@@ -36,6 +36,7 @@ class AuthController extends Controller {
 
         if (empty($errors)) {
             if (Auth::attempt($email, $password)) {
+                 $_SESSION['success'] = 'Đăng nhập thành công!';
                 $this->redirect('/');
                 return;
             } else {
@@ -133,6 +134,7 @@ class AuthController extends Controller {
 
     public function logout() {
         Auth::logout();
+        $_SESSION['success'] = 'Đăng xuất thành công!';
         $this->redirect('/');
     }
 
@@ -153,24 +155,44 @@ class AuthController extends Controller {
         ]);
     }
 
-    public function updateProfile() {
-        if (!Auth::check()) {
-            return $this->redirect('/login');
-        }
-
-        $this->validateCsrf();
-
-        $user = Auth::user();
-        $full_name = $_POST['full_name'] ?? '';
-        $phone = $_POST['phone'] ?? '';
-        $address = $_POST['address'] ?? '';
-
-        $user->full_name = $full_name;
-        $user->phone = $phone;
-        $user->address = $address;
-        $user->save();
-
-        $_SESSION['success'] = 'Cập nhật thông tin thành công!';
-        $this->redirect('/profile');
+   public function updateProfile() {
+    if (!Auth::check()) {
+        return $this->redirect('/login');
     }
+
+    $this->validateCsrf();
+
+    $user = Auth::user();
+
+    $full_name = $_POST['full_name'] ?? '';
+    $phone = $_POST['phone'] ?? '';
+    $address = $_POST['address'] ?? '';
+    $changed = false;
+
+    if ($full_name !== $user->full_name) {
+        $user->full_name = $full_name;
+        $changed = true;
+    }
+
+    if ($phone !== $user->phone) {
+        $user->phone = $phone;
+        $changed = true;
+    }
+
+    if ($address !== $user->address) {
+        $user->address = $address;
+        $changed = true;
+    }
+
+    if (!$changed) {
+        $_SESSION['errors'] = 'Không có thông tin nào được cập nhật.';
+        return $this->redirect('/profile');
+    }
+
+    $user->save();
+
+    $_SESSION['success'] = 'Cập nhật thông tin thành công!';
+    $this->redirect('/profile');
+}
+
 }

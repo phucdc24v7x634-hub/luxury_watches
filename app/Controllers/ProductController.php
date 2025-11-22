@@ -72,7 +72,8 @@ class ProductController extends Controller {
         if (!$product || $product->status !== 'active') {
             return $this->sendNotFound();
         }
-            $stmt = $this->db->prepare("
+        
+        $stmt = $this->db->prepare("
             SELECT * FROM products
             WHERE category_id = ? AND id != ? AND status = 'active'
             ORDER BY created_at DESC
@@ -82,11 +83,12 @@ class ProductController extends Controller {
         $relatedProducts = $stmt->fetchAll(\PDO::FETCH_CLASS, Product::class);
         $stmt = $this->db->prepare("
             SELECT * FROM reviews
-            WHERE product_id = ? AND status = 'approved'
+            WHERE product_id = ? 
             ORDER BY created_at DESC
         ");
         $stmt->execute([$product->id]);
         $reviews = $stmt->fetchAll(\PDO::FETCH_CLASS, Review::class);
+        
         echo $this->views->render('products/show', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,

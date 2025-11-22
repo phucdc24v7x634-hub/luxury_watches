@@ -5,7 +5,7 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h4 class="text-center mb-0">Đăng Nhập</h4>
+                <h4 class="text-center mb-0">Đăng nhập</h4>
             </div>
             <div class="card-body">
                 <form action="/login" method="POST">
@@ -34,7 +34,7 @@
                         <label class="form-check-label" for="remember">Ghi nhớ đăng nhập</label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 btn-lg">Đăng Nhập</button>
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">Đăng nhập</button>
                 </form>
 
                 <div class="text-center mt-3">

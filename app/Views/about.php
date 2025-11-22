@@ -42,23 +42,23 @@
 
 <div class="row bg-light py-5 rounded">
     <div class="col-12 text-center">
-        <h2 class="mb-4">Tại Sao Chọn Chúng Tôi?</h2>
+        <h2 class="mb-4">Tại sao chọn chúng tôi?</h2>
     </div>
     <div class="col-md-3 text-center">
         <div class="counter h2 text-primary mb-2">100%</div>
-        <p class="fw-bold">Hàng Chính Hãng</p>
+        <p class="fw-bold">Hàng chính hãng</p>
     </div>
     <div class="col-md-3 text-center">
         <div class="counter h2 text-primary mb-2">5+</div>
-        <p class="fw-bold">Năm Kinh Nghiệm</p>
+        <p class="fw-bold">Năm kinh nghiệm</p>
     </div>
     <div class="col-md-3 text-center">
         <div class="counter h2 text-primary mb-2">10K+</div>
-        <p class="fw-bold">Khách Hàng</p>
+        <p class="fw-bold">Khách hàng</p>
     </div>
     <div class="col-md-3 text-center">
         <div class="counter h2 text-primary mb-2">24/7</div>
-        <p class="fw-bold">Hỗ Trợ</p>
+        <p class="fw-bold">Hỗ trợ</p>
     </div>
 </div>
 <?php $this->stop() ?>

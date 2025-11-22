@@ -79,23 +79,31 @@ abstract class Model {
         }
         return $this->update();
     }
-
     protected function insert() {
-        $columns = implode(', ', array_keys($this->attributes));
-        $placeholders = ':' . implode(', :', array_keys($this->attributes));
-        
-        $sql = "INSERT INTO {$this->table} ($columns) VALUES ($placeholders)";
-        $stmt = self::getConnection()->prepare($sql);
-        
-        foreach ($this->attributes as $key => $value) {
-            $stmt->bindValue(":$key", $value);
-        }
-        
-        $stmt->execute();
-        $this->attributes[$this->primaryKey] = self::getConnection()->lastInsertId();
-        return true;
-    }
+    if (isset($this->attributes['sku'])) {
+        $conn = self::getConnection();
+        $sku = $this->attributes['sku'];
+        $stmtCheck = $conn->prepare("SELECT COUNT(*) FROM {$this->table} WHERE sku = ?");
+        $stmtCheck->execute([$sku]);
+        $count = $stmtCheck->fetchColumn();
 
+        if ($count > 0) {
+            $stmtMax = $conn->query("SELECT MAX(sku) as max_sku FROM {$this->table}");
+            $maxSku = $stmtMax->fetch(\PDO::FETCH_ASSOC)['max_sku'] ?? 0;
+            $this->attributes['sku'] = $maxSku + 1;
+        }
+    }
+    $columns = implode(', ', array_keys($this->attributes));
+    $placeholders = ':' . implode(', :', array_keys($this->attributes));
+    $sql = "INSERT INTO {$this->table} ($columns) VALUES ($placeholders)";
+    $stmt = self::getConnection()->prepare($sql);
+    foreach ($this->attributes as $key => $value) {
+        $stmt->bindValue(":$key", $value);
+    }
+    $stmt->execute();
+    $this->attributes[$this->primaryKey] = self::getConnection()->lastInsertId();
+    return true;
+}
     protected function update() {
         $set = [];
         foreach ($this->attributes as $key => $value) {
@@ -115,9 +123,37 @@ abstract class Model {
         return $stmt->execute();
     }
 
-    public function delete() {
+   public function delete() {
+    try {
         $sql = "DELETE FROM {$this->table} WHERE {$this->primaryKey} = ?";
         $stmt = self::getConnection()->prepare($sql);
         return $stmt->execute([$this->attributes[$this->primaryKey]]);
+
+    } catch (\PDOException $e) {
+        if ($e->getCode() == '23000') {
+            $conn = self::getConnection();
+            $fkQuery = $conn->prepare("
+                SELECT TABLE_NAME, COLUMN_NAME 
+                FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+                WHERE REFERENCED_TABLE_NAME = ?
+                AND REFERENCED_COLUMN_NAME = ?
+                AND CONSTRAINT_SCHEMA = DATABASE()
+            ");
+            $fkQuery->execute([$this->table, $this->primaryKey]);
+            $children = $fkQuery->fetchAll(\PDO::FETCH_ASSOC);
+            foreach ($children as $child) {
+                $childTable = $child['TABLE_NAME'];
+                $childColumn = $child['COLUMN_NAME'];
+
+                $delChild = $conn->prepare("DELETE FROM {$childTable} WHERE {$childColumn} = ?");
+                $delChild->execute([$this->attributes[$this->primaryKey]]);
+            }
+            $stmt = $conn->prepare($sql);
+            return $stmt->execute([$this->attributes[$this->primaryKey]]);
+        }
+
+        throw $e;
     }
+}
+
 }

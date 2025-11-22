@@ -65,7 +65,7 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Đơn Hàng Của Bạn</h5>
+                <h5 class="mb-0">Đơn hàng của bạn</h5>
             </div>
             <div class="card-body">
                 <?php foreach ($cartItems as $item): ?>

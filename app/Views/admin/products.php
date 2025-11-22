@@ -40,7 +40,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h1 class="h3 mb-0">Quản Lý Sản Phẩm</h1>
                     <a href="/admin/products/create" class="btn btn-primary">
-                        <i class="fas fa-plus me-2"></i>Thêm Sản Phẩm
+                        <i class="fas fa-plus me-2"></i>Thêm sản phẩm
                     </a>
                 </div>
 
@@ -125,7 +125,7 @@
                                 <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
                                 <h4>Chưa có sản phẩm nào</h4>
                                 <p class="text-muted">Hãy thêm sản phẩm mới để bắt đầu kinh doanh.</p>
-                                <a href="/admin/products/create" class="btn btn-primary">Thêm Sản Phẩm Đầu Tiên</a>
+                                <a href="/admin/products/create" class="btn btn-primary">Thêm sản phẩm đầu tiên</a>
                             </div>
                         <?php endif; ?>
                     </div>

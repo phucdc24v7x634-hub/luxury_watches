@@ -8,10 +8,15 @@ use App\Middleware\Auth;
 
 class CartController extends Controller {
     public function index() {
+        if (!Auth::check()) {
+            $_SESSION['errors'] = ['Bạn phải đăng nhập để xem giỏ hàng'];
+            $this->redirect('/login');
+            return;
+        }
+
         $cartItems = Cart::getCartItems();
         $totalAmount = Cart::getTotalAmount();
 
-    
         error_log("Cart Items Count: " . count($cartItems));
         error_log("Total Amount: " . $totalAmount);
 
@@ -25,6 +30,12 @@ class CartController extends Controller {
 
     public function add() {
         $this->validateCsrf();
+
+        if (!Auth::check()) {
+            $_SESSION['errors'] = ['Bạn phải đăng nhập để thêm sản phẩm vào giỏ hàng'];
+            $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
+            return;
+        }
 
         $product_id = $_POST['product_id'] ?? null;
         $quantity = intval($_POST['quantity'] ?? 1);
@@ -44,14 +55,12 @@ class CartController extends Controller {
             return;
         }
 
-      
         if ($quantity > $product->stock) {
             $_SESSION['errors'] = ['Số lượng sản phẩm trong kho không đủ. Chỉ còn ' . $product->stock . ' sản phẩm'];
             $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
             return;
         }
 
-   
         $result = Cart::addItem($product_id, $quantity);
         
         if ($result) {
@@ -59,13 +68,18 @@ class CartController extends Controller {
         } else {
             $_SESSION['errors'] = ['Có lỗi xảy ra khi thêm vào giỏ hàng'];
         }
-
         $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
     }
+
     public function update($cartId = null) {
         $this->validateCsrf();
 
-    
+        if (!Auth::check()) {
+            $_SESSION['errors'] = ['Bạn phải đăng nhập để cập nhật giỏ hàng'];
+            $this->redirect('/cart');
+            return;
+        }
+
         if ($cartId) {
             $cart_id = $cartId;
         } else {
@@ -89,7 +103,6 @@ class CartController extends Controller {
             return;
         }
 
-      
         $current_quantity = $cartItem->quantity;
         $quantity = $current_quantity;
         
@@ -129,33 +142,46 @@ class CartController extends Controller {
         $this->redirect('/cart');
     }
 
-   public function remove($cartId = null) {
-    if ($cartId) {
-        $cart_id = $cartId;
-    } else {
-        $cart_id = $_POST['cart_id'] ?? null;
-    }
+    public function remove($cartId = null) {
+        if (!Auth::check()) {
+            $_SESSION['errors'] = ['Bạn phải đăng nhập để xóa sản phẩm khỏi giỏ hàng'];
+            $this->redirect('/cart');
+            return;
+        }
 
-    error_log("Removing from cart - Cart ID: " . $cart_id);
+        if ($cartId) {
+            $cart_id = $cartId;
+        } else {
+            $cart_id = $_POST['cart_id'] ?? null;
+        }
 
-    if (!$cart_id) {
-        $_SESSION['errors'] = ['Mục giỏ hàng không tồn tại'];
+        error_log("Removing from cart - Cart ID: " . $cart_id);
+
+        if (!$cart_id) {
+            $_SESSION['errors'] = ['Mục giỏ hàng không tồn tại'];
+            $this->redirect('/cart');
+            return; 
+        }
+
+        $result = Cart::removeItem($cart_id);
+        
+        if ($result) {
+            $_SESSION['success'] = 'Đã xóa sản phẩm khỏi giỏ hàng!';
+        } else {
+            $_SESSION['errors'] = ['Có lỗi xảy ra khi xóa sản phẩm khỏi giỏ hàng'];
+        }
+
         $this->redirect('/cart');
-        return; 
     }
 
-    $result = Cart::removeItem($cart_id);
-    
-    if ($result) {
-        $_SESSION['success'] = 'Đã xóa sản phẩm khỏi giỏ hàng!';
-    } else {
-        $_SESSION['errors'] = ['Có lỗi xảy ra khi xóa sản phẩm khỏi giỏ hàng'];
-    }
-
-    $this->redirect('/cart');
-}
     public function clear() {
         $this->validateCsrf();
+
+        if (!Auth::check()) {
+            $_SESSION['errors'] = ['Bạn phải đăng nhập để xóa giỏ hàng'];
+            $this->redirect('/cart');
+            return;
+        }
 
         error_log("Clearing cart");
 
@@ -171,11 +197,25 @@ class CartController extends Controller {
     }
 
     public function getCartCount() {
+        if (!Auth::check()) {
+            echo json_encode(['count' => 0]);
+            return;
+        }
+
         $cartCount = Cart::getCartItemsCount();
         echo json_encode(['count' => $cartCount]);
     }
 
     public function getCartSummary() {
+        if (!Auth::check()) {
+            echo json_encode([
+                'items' => [],
+                'totalAmount' => 0,
+                'itemsCount' => 0
+            ]);
+            return;
+        }
+
         $cartItems = Cart::getCartItems();
         $totalAmount = Cart::getTotalAmount();
         
@@ -195,6 +235,7 @@ class CartController extends Controller {
             exit;
         }
     }
+
     protected function redirect($url) {
         header('Location: ' . $url);
         exit;

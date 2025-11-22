@@ -128,7 +128,7 @@ class OrderController extends Controller {
         ]);
     }
 
-    public function cancel($id) {
+   public function cancel($id) {
         if (!Auth::check()) {
             return $this->redirect('/login');
         }
@@ -141,8 +141,8 @@ class OrderController extends Controller {
         if (!$order || $order->user_id !== $user->id) {
             return $this->sendNotFound();
         }
-
-        if ($order->status === 'pending') {
+        $cancellable_statuses = ['pending', 'confirmed', 'shipped'];  
+        if (in_array($order->status, $cancellable_statuses)) {
             $order->status = 'cancelled';
             $order->save();
             foreach ($order->items() as $item) {
@@ -153,12 +153,33 @@ class OrderController extends Controller {
 
             $_SESSION['success'] = 'Đã hủy đơn hàng thành công!';
         } else {
-            $_SESSION['errors'] = ['Không thể hủy đơn hàng trong trạng thái hiện tại'];
+            $_SESSION['errors'] = ['Không thể hủy đơn hàng vì đơn hàng đã ' . 
+                                   ($order->status === 'delivered' ? 'được giao' : 'bị hủy') . ' trước đó.'];
         }
 
-        $this->redirect('/orders/' . $order->id);
+        $this->redirect('/orders/history');
     }
+     public function delete($id) {
+        if (!Auth::check()) {
+            return $this->redirect('/login');
+        }
+        $this->validateCsrf();
+        $order = Order::find($id);
+        $user = Auth::user();
 
+        if (!$order || $order->user_id !== $user->id) {
+            return $this->sendNotFound();
+        }
+        if ($order->status === 'cancelled') {
+            $order->deleteItems(); 
+            $order->delete(); 
+            
+            $_SESSION['success'] = 'Đã xoá lịch sử đơn hàng thành công';
+        } else {
+            $_SESSION['errors'] = ['Chỉ có thể xóa các đơn hàng đã hủy khỏi lịch sử.'];
+        }
+        $this->redirect('/orders/history'); 
+    }
     protected function sendNotFound() {
         http_response_code(404);
         echo $this->views->render('errors/404', [

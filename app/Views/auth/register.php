@@ -5,7 +5,7 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h4 class="text-center mb-0">Đăng Ký Tài Khoản</h4>
+                <h4 class="text-center mb-0">Đăng ký tài khoản</h4>
             </div>
             <div class="card-body">
                 <form action="/register" method="POST">

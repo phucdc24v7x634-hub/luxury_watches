@@ -42,38 +42,6 @@ $(document).ready(function() {
             imageObserver.observe(img);
         });
     }
-    
- 
-    $(document).on('submit', '.add-to-cart-form', function(e) {
-        e.preventDefault();
-        
-        var $form = $(this);
-        var $button = $form.find('button[type="submit"]');
-        var originalText = $button.html();
-        
-        $button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Đang thêm...');
-        
-        $.ajax({
-            url: $form.attr('action'),
-            method: 'POST',
-            data: $form.serialize(),
-            success: function(response) {
-                $button.html('<i class="fas fa-check me-2"></i>Đã thêm!');
-                updateCartCount();
-                
-                setTimeout(function() {
-                    $button.prop('disabled', false).html(originalText);
-                }, 2000);
-            },
-            error: function() {
-                $button.html('<i class="fas fa-times me-2"></i>Lỗi!');
-                setTimeout(function() {
-                    $button.prop('disabled', false).html(originalText);
-                }, 2000);
-            }
-        });
-    });
-    
     var searchTimeout;
     $('input[name="q"]').on('input', function() {
         clearTimeout(searchTimeout);

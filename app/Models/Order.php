@@ -1,6 +1,9 @@
 <?php
 namespace App\Models;
 
+use PDO;
+use App\Models\OrderItem; 
+
 class Order extends Model {
     protected $table = 'orders';
     protected $fillable = ['user_id', 'order_number', 'total_amount', 'status', 'shipping_address', 'billing_address', 'payment_method', 'payment_status', 'notes'];
@@ -35,15 +38,31 @@ class Order extends Model {
         }
         return $total;
     }
+    
     public function save(array $options = []) {
-    if ($this->status === 'delivered') {
-        $this->payment_status = 'paid';
-    } elseif ($this->status === 'cancelled') {
-        $this->payment_status = 'failed';
-    } else { 
-        $this->payment_status = 'pending';
+        if ($this->status === 'delivered') {
+            $this->payment_status = 'paid';
+        } elseif ($this->status === 'cancelled') {
+            $this->payment_status = 'failed';
+        } else { 
+            $this->payment_status = 'pending';
+        }
+        return parent::save($options);
     }
-    return parent::save($options);
-}
-
+    public function deleteItems(): bool
+    {
+        $items = $this->items();
+        $success = true;
+        foreach($items as $item) {
+            if (!$item->delete()) {
+                 $success = false;
+            }
+        }
+        return $success;
+    }
+    public function delete(array $options = []): bool
+    {
+        $this->deleteItems();
+        return parent::delete($options);
+    }
 }

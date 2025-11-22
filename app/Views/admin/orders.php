@@ -89,7 +89,7 @@
                                             <td><?= date('d/m/Y H:i', strtotime($order->created_at)) ?></td>
                                             <td>
                                                 <div class="btn-group btn-group-sm">
-                                                    <a href="/orders/<?= $order->id ?>" class="btn btn-outline-primary" target="_blank">
+                                                    <a href="/admin/orders/<?= $order->id ?>" class="btn btn-outline-primary">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
                                                     <form action="/admin/orders/delete/<?= $order->id ?>" method="POST" class="d-inline">
