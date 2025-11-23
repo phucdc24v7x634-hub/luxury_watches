@@ -75,7 +75,7 @@ class AdminController extends Controller {
     }
 
    public function storeProduct() {
-        $category_id = $_POST['category_id'] ?? '';
+    $category_id = $_POST['category_id'] ?? '';
     if ($category_id === '') {
         $_SESSION['error_category'] = 'Vui lòng chọn danh mục sản phẩm!';
         $categories = Category::all();
@@ -88,7 +88,8 @@ class AdminController extends Controller {
         ]);
         return;
     }
-        $brand_id = $_POST['brand_id'] ?? '';
+
+    $brand_id = $_POST['brand_id'] ?? '';
     if ($brand_id === '') {
         $_SESSION['error_brand'] = 'Vui lòng chọn thương hiệu sản phẩm!';
         $categories = Category::all();
@@ -101,38 +102,42 @@ class AdminController extends Controller {
         ]);
         return;
     }
+    $brand = Brand::find($brand_id);
+    $prefix = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $brand->name));
+    $allProducts = Product::all();
+    $lastId = 0;
+    foreach ($allProducts as $product) {
+        if ($product->id > $lastId) {
+            $lastId = $product->id;
+        }
+    }
+    $nextId = $lastId + 1;
+    $sku = $prefix . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+
     $data = [
         'name' => $_POST['name'] ?? '',
         'description' => $_POST['description'] ?? '',
         'price' => $_POST['price'] ?? 0,
         'original_price' => $_POST['original_price'] ?? 0,
-        'category_id' => $_POST['category_id'] ?? null,
-        'brand_id' => $_POST['brand_id'] ?? null,
-        'sku' => $_POST['sku'] ?? '',
+        'category_id' => $category_id,
+        'brand_id' => $brand_id,
+        'sku' => $sku,
         'stock' => $_POST['stock'] ?? 0,
         'status' => $_POST['status'] ?? 'active',
         'featured' => isset($_POST['featured']) ? 1 : 0
     ];
+
     if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
         $uploadDir = 'uploads/';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
         }
-        
+
         $fileName = time() . '_' . uniqid() . '_' . preg_replace('/[^a-zA-Z0-9\._-]/', '_', $_FILES['image']['name']);
         $filePath = $uploadDir . $fileName;
-        $_SESSION['debug'] = [
-            'upload_dir' => $uploadDir,
-            'file_path' => $filePath,
-            'file_exists' => file_exists($uploadDir),
-            'is_writable' => is_writable($uploadDir),
-            'file_size' => $_FILES['image']['size'],
-            'file_error' => $_FILES['image']['error']
-        ];
-        
+
         if (move_uploaded_file($_FILES['image']['tmp_name'], $filePath)) {
             $data['image'] = 'uploads/' . $fileName;
-            unset($_SESSION['debug']); 
         } else {
             $_SESSION['error'] = 'Lỗi upload ảnh! Không thể di chuyển file.';
             $this->redirect('/admin/products/create');
@@ -140,9 +145,6 @@ class AdminController extends Controller {
         }
     } else {
         $data['image'] = 'images/default-watch.jpg';
-        if (isset($_FILES['image'])) {
-            $_SESSION['debug'] = 'Upload error: ' . $_FILES['image']['error'];
-        }
     }
 
     $product = new Product($data);

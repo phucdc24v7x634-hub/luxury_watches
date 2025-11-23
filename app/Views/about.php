@@ -15,7 +15,7 @@
         <p>Mỗi chiếc đồng hồ được chúng tôi lựa chọn kỹ lưỡng không chỉ là một công cụ xem giờ, mà còn là một tác phẩm nghệ thuật, một biểu tượng của đẳng cấp và phong cách.</p>
     </div>
     <div class="col-lg-6">
-        <img src="<?= asset('images/about-story.jpg') ?>" alt="Our Story" class="img-fluid rounded">
+        <img src="<?= asset('images/story.jpg') ?>" alt="Our Story" class="img-fluid rounded">
     </div>
 </div>
 

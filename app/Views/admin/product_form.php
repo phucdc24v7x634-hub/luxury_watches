@@ -126,13 +126,6 @@
                                             </div>
                                         <?php endif; ?>
                                     </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Mã sản phẩm</label>
-                                        <input type="text" class="form-control" name="sku" 
-                                               value="<?= $product->sku ?? '' ?>">
-                                    </div>
-
                                     <div class="mb-3">
                                         <label class="form-label">Số lượng tồn kho</label>
                                         <input type="number" class="form-control" name="stock" 
