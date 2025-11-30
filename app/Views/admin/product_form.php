@@ -79,7 +79,7 @@
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label class="form-label">Danh mục</label>
-                                            <select class="form-select <?= isset($_SESSION['error_category']) ? 'is-invalid' : '' ?>" name="category_id">
+                                            <select class="form-select <?= isset($_SESSION['error_category']) ? 'is-invalid' : '' ?>" name="category_id" require>
                                                 <option value="">Chọn danh mục</option>
                                                 <?php foreach ($categories as $category): ?>
                                                 <option value="<?= $category->id ?>" 
@@ -97,7 +97,7 @@
                                         </div><div class="col-md-6">
                                         <div class="mb-3">
                                             <label class="form-label">Thương hiệu</label>
-                                            <select class="form-select <?= isset($_SESSION['error_brand']) ? 'is-invalid' : '' ?>" name="brand_id">
+                                            <select class="form-select <?= isset($_SESSION['error_brand']) ? 'is-invalid' : '' ?>" name="brand_id" require>
                                                 <option value="">Chọn thương hiệu</option>
                                                 <?php foreach ($brands as $brand): ?>
                                                 <option value="<?= $brand->id ?>" 
