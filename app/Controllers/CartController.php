@@ -16,10 +16,6 @@ class CartController extends Controller {
 
         $cartItems = Cart::getCartItems();
         $totalAmount = Cart::getTotalAmount();
-
-        error_log("Cart Items Count: " . count($cartItems));
-        error_log("Total Amount: " . $totalAmount);
-
         echo $this->views->render('cart/index', [
             'title' => 'Giỏ Hàng - Luxury Watches',
             'cartItems' => $cartItems,
@@ -40,8 +36,6 @@ class CartController extends Controller {
         $product_id = $_POST['product_id'] ?? null;
         $quantity = intval($_POST['quantity'] ?? 1);
 
-        error_log("Adding to cart - Product ID: " . $product_id . ", Quantity: " . $quantity);
-
         if (!$product_id) {
             $_SESSION['errors'] = ['Sản phẩm không tồn tại'];
             $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
@@ -60,7 +54,20 @@ class CartController extends Controller {
             $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
             return;
         }
-
+        $currentInCart = 0;
+        foreach (Cart::getCartItems() as $item) {
+            if ($item->product_id == $product_id) {
+                $currentInCart = $item->quantity;
+                break;
+            }
+        }
+        if (($currentInCart + $quantity) > $product->stock) {
+            $_SESSION['errors'] = [
+                'Số lượng sản phẩm trong giỏ vượt quá tồn kho. Chỉ còn ' . $product->stock . ' sản phẩm'
+            ];
+            $this->redirect($_SERVER['HTTP_REFERER'] ?? '/');
+            return;
+        }
         $result = Cart::addItem($product_id, $quantity);
         
         if ($result) {
@@ -88,7 +95,6 @@ class CartController extends Controller {
         
         $action = $_POST['action'] ?? '';
 
-        error_log("Updating cart - Cart ID: " . $cart_id . ", Action: " . $action);
 
         if (!$cart_id) {
             $_SESSION['errors'] = ['Mục giỏ hàng không tồn tại'];
@@ -124,17 +130,10 @@ class CartController extends Controller {
             $this->redirect('/cart');
             return;
         }
-
-        if ($quantity > $product->stock) {
-            $_SESSION['errors'] = ['Số lượng sản phẩm trong kho không đủ. Chỉ còn ' . $product->stock . ' sản phẩm'];
-            $this->redirect('/cart');
-            return;
-        }
-
         $result = Cart::updateItem($cart_id, $quantity);
         
         if ($result) {
-            $_SESSION['success'] = 'Đã cập nhật giỏ hàng thành công!';
+            //$_SESSION['success'] = 'Đã cập nhật giỏ hàng thành công!';
         } else {
             $_SESSION['errors'] = ['Có lỗi xảy ra khi cập nhật giỏ hàng'];
         }
@@ -155,7 +154,6 @@ class CartController extends Controller {
             $cart_id = $_POST['cart_id'] ?? null;
         }
 
-        error_log("Removing from cart - Cart ID: " . $cart_id);
 
         if (!$cart_id) {
             $_SESSION['errors'] = ['Mục giỏ hàng không tồn tại'];
@@ -183,7 +181,6 @@ class CartController extends Controller {
             return;
         }
 
-        error_log("Clearing cart");
 
         $result = Cart::clearCart();
         

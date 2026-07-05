@@ -16,7 +16,7 @@
                             <option value="">Tất cả danh mục</option>
                             <?php foreach ($categories as $category): ?>
                             <option value="<?= $category->id ?>" <?= $selectedCategory == $category->id ? 'selected' : '' ?>>
-                                <?= $this->e($category->name) ?> (<?= $category->getProductCount() ?>)
+                                <?= $this->e($category->name) ?>
                             </option>
                             <?php endforeach; ?>
                         </select>
@@ -28,7 +28,7 @@
                             <option value="">Tất cả thương hiệu</option>
                             <?php foreach ($brands as $brand): ?>
                             <option value="<?= $brand->id ?>" <?= $selectedBrand == $brand->id ? 'selected' : '' ?>>
-                                <?= $this->e($brand->name) ?> (<?= $brand->getProductCount() ?>)
+                                <?= $this->e($brand->name) ?>
                             </option>
                             <?php endforeach; ?>
                         </select>
@@ -43,8 +43,6 @@
                             <option value="name" <?= $sortBy == 'name' ? 'selected' : '' ?>>Theo tên A-Z</option>
                         </select>
                     </div>
-
-                    <button type="submit" class="btn btn-primary w-100">Áp dụng</button>
                     <a href="/products" class="btn btn-outline-secondary w-100 mt-2">Xóa bộ lọc</a>
                 </form>
             </div>
@@ -121,4 +119,17 @@
         <?php endif; ?>
     </div>
 </div>
+<?php $this->stop() ?>
+<?php $this->start('page_specific_js') ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const filterForm = document.querySelector('form[action="/products"]');
+
+    filterForm.querySelectorAll('select').forEach(function (select) {
+        select.addEventListener('change', function () {
+            filterForm.submit();
+        });
+    });
+});
+</script>
 <?php $this->stop() ?>

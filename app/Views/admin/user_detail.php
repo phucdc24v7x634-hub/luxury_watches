@@ -22,11 +22,13 @@
                             <i class="fas fa-shopping-bag me-2"></i>Đơn Hàng
                         </a>
                     </li>
+                    <?php if (\App\Middleware\Auth::canManageUsers()): ?>
                     <li class="nav-item">
                         <a href="/admin/users" class="nav-link text-white">
                             <i class="fas fa-users me-2"></i>Người Dùng
                         </a>
                     </li>
+                    <?php endif; ?>
                     <li class="nav-item mt-4">
                         <a href="/" class="nav-link text-warning">
                             <i class="fas fa-home me-2"></i>Về Trang Chủ
@@ -95,13 +97,26 @@
                                         <td><?= $user->address ?: 'N/A' ?></td>
                                     </tr>
                                     <tr>
-                                        <th>Vai trò:</th>
-                                        <td>
-                                            <span class="badge <?= $user->role === 'admin' ? 'bg-danger' : 'bg-primary' ?>">
-                                                <?= $user->role === 'admin' ? 'Admin' : 'User' ?>
-                                            </span>
-                                        </td>
-                                    </tr>
+                                    <th>Vai trò:</th>
+                                    <td>
+                                        <?php
+                                        if ($user->role == 'admin') {
+                                            $badge = 'bg-danger';
+                                            $roleName = 'Admin';
+                                        } elseif ($user->role == 'staff') {
+                                            $badge = 'bg-warning text-dark';
+                                            $roleName = 'Nhân viên';
+                                        } else {
+                                            $badge = 'bg-primary';
+                                            $roleName = 'Khách hàng';
+                                        }
+                                        ?>
+
+                                        <span class="badge <?= $badge ?>">
+                                            <?= $roleName ?>
+                                        </span>
+                                    </td>
+                                </tr>
                                     <tr>
                                         <th>Ngày đăng ký:</th>
                                         <td><?= date('d/m/Y H:i', strtotime($user->created_at)) ?></td>
@@ -150,23 +165,17 @@
                                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
                                         <label class="form-label fw-bold">Thay đổi vai trò:</label>
                                         <select name="role" class="form-select mb-2" onchange="this.form.submit()">
-                                            <option value="customer" <?= $user->role === 'customer' ? 'selected' : '' ?>>User</option>
-                                            <option value="admin" <?= $user->role === 'admin' ? 'selected' : '' ?>>Admin</option>
+                                            <option value="customer" <?= $user->role === 'customer' ? 'selected' : '' ?>>Khách hàng</option>
+                                            <option value="staff" <?= $user->role === 'staff' ? 'selected' : '' ?>>Nhân viên</option>
+                                            <option value="admin" <?= $user->role === 'admin' ? 'selected' : '' ?>>Admin</option>  
                                         </select>
                                     </form>
-                                    
-                                    <?php if ($user->id != ($_SESSION['user_id'] ?? 0)): ?>
                                     <form action="/admin/users/delete/<?= $user->id ?>" method="POST">
                                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
                                         <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Bạn có chắc chắn muốn xóa người dùng này?')">
                                             <i class="fas fa-trash me-2"></i>Xóa người dùng
                                         </button>
                                     </form>
-                                    <?php else: ?>
-                                    <button class="btn btn-secondary w-100" disabled>
-                                        <i class="fas fa-trash me-2"></i>Không thể xóa chính mình
-                                    </button>
-                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>

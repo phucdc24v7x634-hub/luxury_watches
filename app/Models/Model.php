@@ -35,10 +35,12 @@ abstract class Model {
     }
 
     public static function all() {
-        $model = new static();
-        $stmt = self::getConnection()->query("SELECT * FROM {$model->table}");
-        return $stmt->fetchAll(\PDO::FETCH_CLASS, get_called_class());
-    }
+    $model = new static();
+    $stmt = self::getConnection()->query(
+        "SELECT * FROM {$model->table} ORDER BY id DESC"
+    );
+    return $stmt->fetchAll(\PDO::FETCH_CLASS, get_called_class());
+}
 
     public static function find($id) {
         $model = new static();
@@ -80,27 +82,24 @@ abstract class Model {
         return $this->update();
     }
     protected function insert() {
-    if (isset($this->attributes['sku'])) {
-        $conn = self::getConnection();
-        $sku = $this->attributes['sku'];
-        $stmtCheck = $conn->prepare("SELECT COUNT(*) FROM {$this->table} WHERE sku = ?");
-        $stmtCheck->execute([$sku]);
-        $count = $stmtCheck->fetchColumn();
-
-        if ($count > 0) {
-            $stmtMax = $conn->query("SELECT MAX(sku) as max_sku FROM {$this->table}");
-            $maxSku = $stmtMax->fetch(\PDO::FETCH_ASSOC)['max_sku'] ?? 0;
-            $this->attributes['sku'] = $maxSku + 1;
-        }
-    }
     $columns = implode(', ', array_keys($this->attributes));
     $placeholders = ':' . implode(', :', array_keys($this->attributes));
+
     $sql = "INSERT INTO {$this->table} ($columns) VALUES ($placeholders)";
     $stmt = self::getConnection()->prepare($sql);
+
     foreach ($this->attributes as $key => $value) {
         $stmt->bindValue(":$key", $value);
     }
-    $stmt->execute();
+    try {
+        $stmt->execute();
+    } catch (\PDOException $e) {
+        if ($e->getCode() == 23000) {
+            return false; 
+        }
+        throw $e;
+    }
+
     $this->attributes[$this->primaryKey] = self::getConnection()->lastInsertId();
     return true;
 }

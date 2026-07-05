@@ -64,7 +64,6 @@ class ReviewController extends Controller {
                 'rating' => $rating,
                 'title' => $title,
                 'comment' => $comment,
-                // XÓA DÒNG NÀY: 'status' => 'pending',
             ]);
             $review->save();
 

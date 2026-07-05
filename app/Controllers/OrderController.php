@@ -3,7 +3,6 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Cart;
 use App\Models\Product;
 use App\Middleware\Auth;
@@ -46,12 +45,23 @@ class OrderController extends Controller {
         if (!Auth::check()) {
             return $this->redirect('/login');
         }
-
         $this->validateCsrf();
-
         $user = Auth::user();
         $cartItems = Cart::getCartItems();
-
+        foreach ($cartItems as $cartItem) {
+        $product = $cartItem->product();
+    if (!$product) {
+        $_SESSION['errors'] = ['Sản phẩm không còn tồn tại'];
+        return $this->redirect('/cart');
+    }
+    if ($cartItem->quantity > $product->stock) {
+        $_SESSION['errors'] = [
+            'Sản phẩm ' . $product->name .
+            ' chỉ còn ' . $product->stock . ' sản phẩm trong kho'
+        ];
+        return $this->redirect('/cart');
+    }
+}
         if (count($cartItems) === 0) {
             $_SESSION['errors'] = ['Giỏ hàng của bạn đang trống'];
             return $this->redirect('/cart');
@@ -78,17 +88,20 @@ class OrderController extends Controller {
             'notes' => $notes
         ]);
         $order->save();
-
         foreach ($cartItems as $cartItem) {
-            $product = $cartItem->product();
-            
-            $order->addItem($product->id, $cartItem->quantity, $product->price);
-            
-           
-            $product->stock -= $cartItem->quantity;
-            $product->save();
+        $product = $cartItem->product();
+        if ($product->stock < $cartItem->quantity) {
+            $_SESSION['errors'] = [
+                'Sản phẩm ' . $product->name . ' không đủ tồn kho'
+            ];
+            return $this->redirect('/cart');
         }
 
+        $order->addItem($product->id, $cartItem->quantity, $product->price);
+
+        $product->stock -= $cartItem->quantity;
+        $product->save();
+    }
         Cart::clearCart();
 
         $_SESSION['success'] = 'Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Luxury Watches.';
@@ -170,14 +183,9 @@ class OrderController extends Controller {
         if (!$order || $order->user_id !== $user->id) {
             return $this->sendNotFound();
         }
-        if ($order->status === 'cancelled') {
-            $order->deleteItems(); 
-            $order->delete(); 
-            
-            $_SESSION['success'] = 'Đã xoá lịch sử đơn hàng thành công';
-        } else {
-            $_SESSION['errors'] = ['Chỉ có thể xóa các đơn hàng đã hủy khỏi lịch sử.'];
-        }
+        if ($order->status === 'cancelled' || $order->status === 'delivered'){
+            $order->deleteItems();$order->delete();$_SESSION['success'] = 'Đã xoá lịch sử đơn hàng thành công';}       
+            else {$_SESSION['error'] = ['Chỉ có thể xóa các đơn hàng đã hủy hoặc đã giao khỏi lịch sử'];}
         $this->redirect('/orders/history'); 
     }
     protected function sendNotFound() {
@@ -186,4 +194,94 @@ class OrderController extends Controller {
             'title' => 'Không Tìm Thấy Trang'
         ]);
     }
+    public function buyNow()
+{
+    if (!Auth::check()) {
+        $_SESSION['redirect_to'] = '/checkout-buy-now';
+        return $this->redirect('/login');
+    }
+
+    $productId = $_POST['product_id'] ?? 0;
+    $quantity = $_POST['quantity'] ?? 1;
+
+    $product = Product::find($productId);
+
+    if (!$product) {
+        return $this->redirect('/products');
+    }
+    $quantity = (int)$quantity;
+    if ($quantity < 1) {
+        $_SESSION['errors'] = ['Số lượng không hợp lệ'];
+        return $this->redirect('/products/' . $productId);
+    }
+
+    if ($quantity > $product->stock) {
+        $_SESSION['errors'] = [
+            'Số lượng sản phẩm trong kho không đủ. Chỉ còn ' . $product->stock . ' sản phẩm'
+        ];
+        return $this->redirect('/products/' . $productId);
+    }
+    $user = Auth::user();
+    echo $this->views->render('orders/checkout_buy_now', [
+        'title' => 'Thanh Toán - Luxury Watches',
+        'product' => $product,
+        'quantity' => $quantity,
+        'totalAmount' => $product->price * $quantity,
+        'user' => $user
+    ]);
+}
+public function placeBuyNowOrder()
+{
+    if (!Auth::check()) {
+        return $this->redirect('/login');
+    }
+
+    $this->validateCsrf();
+
+    $user = Auth::user();
+
+    $productId = (int)($_POST['product_id'] ?? 0);
+    $quantity = (int)($_POST['quantity'] ?? 1);
+    $product = Product::find($productId);
+    if (!$product) {
+        return $this->redirect('/products');
+    }
+    if ($quantity <= 0) {
+    $_SESSION['errors'] = ['Số lượng không hợp lệ'];
+    return $this->redirect('/products/' . $productId);
+    }
+    if ($quantity > $product->stock) {
+    $_SESSION['errors'] = ['Số lượng vượt quá tồn kho'];
+    return $this->redirect('/products/' . $productId);
+    }
+    $shipping_address = $_POST['shipping_address'] ?? '';
+    $billing_address = $_POST['billing_address'] ?? $shipping_address;
+    $payment_method = $_POST['payment_method'] ?? 'cod';
+    $notes = $_POST['notes'] ?? '';
+
+    $order = new Order([
+        'user_id' => $user->id,
+        'order_number' => Order::generateOrderNumber(),
+        'total_amount' => $product->price * $quantity,
+        'shipping_address' => $shipping_address,
+        'billing_address' => $billing_address,
+        'payment_method' => $payment_method,
+        'notes' => $notes
+    ]);
+
+    $order->save();
+
+    $order->addItem(
+        $product->id,
+        $quantity,
+        $product->price
+    );
+
+    $product->stock -= $quantity;
+    $product->save();
+
+    $_SESSION['success'] = 'Đặt hàng thành công!';
+
+    return $this->redirect('/orders/' . $order->id);
+}
 }

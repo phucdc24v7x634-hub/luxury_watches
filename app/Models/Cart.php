@@ -22,26 +22,43 @@ class Cart extends Model {
         return $stmt->fetchAll(\PDO::FETCH_CLASS, self::class);
     }
 
-    public static function addItem($productId, $quantity = 1) {
-        $cartId = self::getCartId();
-        $column = \App\Middleware\Auth::check() ? 'user_id' : 'session_id';
+    public static function addItem($productId, $quantity = 1)
+{
+    $cartId = self::getCartId();
+    $column = \App\Middleware\Auth::check() ? 'user_id' : 'session_id';
 
-        $existing = self::findExistingItem($cartId, $column, $productId);
+    $product = Product::find($productId);
 
-        if ($existing) {
-            $existing->quantity += $quantity;
-            return $existing->save();
-        }
-
-        $cartItem = new Cart([
-            $column => $cartId,
-            'product_id' => $productId,
-            'quantity' => $quantity
-        ]);
-
-        return $cartItem->save();
+    if (!$product) {
+        return false;
     }
 
+    $existing = self::findExistingItem($cartId, $column, $productId);
+
+    if ($existing) {
+
+        $newQuantity = $existing->quantity + $quantity;
+
+        if ($newQuantity > $product->stock) {
+            return false;
+        }
+
+        $existing->quantity = $newQuantity;
+        return $existing->save();
+    }
+
+    if ($quantity > $product->stock) {
+        return false;
+    }
+
+    $cartItem = new Cart([
+        $column => $cartId,
+        'product_id' => $productId,
+        'quantity' => $quantity
+    ]);
+
+    return $cartItem->save();
+}
     private static function findExistingItem($cartId, $column, $productId) {
         $stmt = self::getConnection()->prepare("
             SELECT * FROM cart 
@@ -64,7 +81,6 @@ class Cart extends Model {
         $db = self::getConnection();
         
         if ($quantity < 1) {
-            error_log("Attempted to update cart item $cartId with quantity less than 1.");
             return false;
         }
         
@@ -75,23 +91,16 @@ class Cart extends Model {
             if (!$success) {
              
                 $errorInfo = $stmt->errorInfo();
-                error_log("SQL EXECUTE ERROR in updateItem: Code: {$errorInfo[0]}, Driver Code: {$errorInfo[1]}, Message: {$errorInfo[2]}");
                 return false;
             }
 
-            $rowCount = $stmt->rowCount();
-          
-            error_log("SQL Update SUCCESS - Cart ID: $cartId, Quantity: $quantity, Rows Affected: $rowCount");
-            
+            $rowCount = $stmt->rowCount();         
             if ($rowCount === 0) {
-                 error_log("WARNING: 0 rows affected for Cart ID: $cartId. Item may not exist or quantity was already $quantity.");
             }
 
             return true; 
 
         } catch (\PDOException $e) {
-           
-            error_log("PDO EXCEPTION in updateItem: " . $e->getMessage());
             return false;
         }
     }

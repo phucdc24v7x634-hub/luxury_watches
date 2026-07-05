@@ -42,8 +42,8 @@
                 </div>
                 <h4><?= $this->e($user->displayName()) ?></h4>
                 <p class="text-muted"><?= $user->email ?></p>
-                <span class="badge bg-<?= $user->role === 'admin' ? 'danger' : 'primary' ?>">
-                    <?= $user->role === 'admin' ? 'Quản trị viên' : 'Khách hàng' ?>
+                <span class="badge bg-<?=$user->role == 'admin' ? 'danger' :($user->role == 'staff' ? 'warning' : 'primary')?>">
+                <?=$user->role == 'admin' ? 'Admin' :($user->role == 'staff' ? 'Nhân viên' : 'Khách hàng')?>
                 </span>
             </div>
         </div>
@@ -87,8 +87,11 @@
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label class="form-label">Email</label>
-                                <input type="email" class="form-control" value="<?= $this->e($user->email) ?>" disabled>
+                                <input type="email" class="form-control" name="email" value="<?= $this->e($user->email) ?>" disabled>
                                 <small class="form-text text-muted">Email không thể thay đổi</small>
+                                <?php if (!empty($errors['email'])): ?>
+                                    <small class="text-danger"><?= $errors['email'] ?></small>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>

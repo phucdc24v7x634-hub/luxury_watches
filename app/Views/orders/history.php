@@ -12,7 +12,7 @@
     <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
     <h3>Bạn chưa có đơn hàng nào</h3>
     <p class="text-muted mb-4">Hãy bắt đầu mua sắm và tận hưởng những ưu đãi từ chúng tôi!</p>
-    <a href="/products" class="btn btn-primary btn-lg">Mua Sắm Ngay</a>
+    <a href="/products" class="btn btn-primary btn-lg">Mua sắm ngay</a>
 </div>
 <?php else: ?>
 <div class="card">

@@ -56,10 +56,10 @@
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="/profile"><i class="fas fa-user me-2"></i>Hồ sơ</a></li>
                                 <li><a class="dropdown-item" href="/orders"><i class="fas fa-history me-2"></i>Đơn hàng</a></li>
-                                <?php if (is_admin()): ?>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="/admin"><i class="fas fa-cog me-2"></i>Quản trị</a></li>
-                                <?php endif; ?>
+                               <?php if (\App\Middleware\Auth::isAdminOrStaff()): ?>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/admin"><i class="fas fa-cog me-2"></i>Quản trị</a></li>
+                            <?php endif; ?>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form action="/logout" method="POST" class="d-inline">
@@ -108,7 +108,12 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <?php endif; ?>
-
+        <?php if ($error = session_get_once('error')): ?>
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <?= $this->e($error) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <?php endif; ?>
         <?php if ($errors = session_get_once('errors')): ?>
             <?php if (is_array($errors)): ?>
                 <?php foreach ($errors as $error): ?>
@@ -150,7 +155,7 @@
                         <li><a href="#" class="text-light">Bảo Hành</a></li>
                         <li><a href="#" class="text-light">Đổi Trả</a></li>
                         <li><a href="#" class="text-light">Vận Chuyển</a></li>
-                        <li><a href="#" class="text-light">Thanh Toán</a></li>
+                        <li><a href="#" class="text-light">Bảo mật thông tin</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
@@ -164,7 +169,7 @@
             </div>
             <hr>
             <div class="text-center">
-                <p>&copy; 2025 Luxury Watches. Sinh viên thực hiện DC24V7X634-Võ Trọng Phúc & DC24V7X418-Điền Thị Hồng Ngọc</p>
+                <p>&copy; 2025 Luxury Watches</p>
             </div>
         </div>
     </footer>

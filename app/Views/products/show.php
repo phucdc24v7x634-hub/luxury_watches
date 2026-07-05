@@ -183,7 +183,7 @@
                 <div class="col-auto">
                     <div class="input-group" style="width: 120px;">
                         <button type="button" class="btn btn-outline-secondary quantity-minus">-</button>
-                        <input type="number" name="quantity" value="1" min="1" max="<?= $product->stock ?>" class="form-control text-center quantity-input">
+                        <input type="number" name="quantity" value="1" min="1" data-stock="<?= $product->stock ?>"class="form-control text-center quantity-input">
                         <button type="button" class="btn btn-outline-secondary quantity-plus">+</button>
                     </div>
                 </div>
@@ -191,14 +191,25 @@
                     <span class="text-muted"><?= $product->stock ?> Sản phẩm có sẵn</span>
                 </div>
             </div>
-            <div class="d-grid gap-2 d-md-flex">
-                <button type="submit" class="btn btn-primary" <?= $product->stock == 0 ? 'disabled' : '' ?>>
+           <div class="row g-2 mb-4">
+            <div class="col-6 d-grid">
+                <button type="submit"
+                        class="btn btn-primary btn-lg"
+                        <?= $product->stock == 0 ? 'disabled' : '' ?>>
                     <i class="fas fa-shopping-cart me-2"></i>
                     <?= $product->stock == 0 ? 'Hết hàng' : 'Thêm vào giỏ hàng' ?>
                 </button>
             </div>
         </form>
-    </div>
+        <div class="col-6 d-grid">
+            <form action="/buy-now" method="POST" id="buy-now-form">
+                <?= csrf_field() ?>
+                <input type="hidden" name="product_id" value="<?= $product->id ?>">
+                <input type="hidden" name="quantity" id="buy-now-quantity" value="1">
+                <button type="submit"class="btn btn-danger btn-lg w-100"<?= $product->stock == 0 ? 'disabled' : '' ?>>
+                    <i class="fas fa-bolt me-2"></i>Mua ngay</button>
+            </form>
+        </div>
 </div>
 <div class="row">
     <div class="col-12">
@@ -209,7 +220,6 @@
                     <?php 
                     $currentUserId = auth() ? \App\Middleware\Auth::user()->id : null;
                     ?>
-                    
                     <?php foreach ($reviews as $review): ?>
                     <div class="review-item border-bottom pb-3 mb-3">
                         <div class="d-flex justify-content-between">
@@ -253,15 +263,11 @@ $(document).ready(function() {
     $('.gallery-thumb').click(function() {
         $('#main-image').attr('src', $(this).data('image'));
     });
-    $('.quantity-plus').click(function() {
-        var input = $(this).siblings('.quantity-input');
-        var max = parseInt(input.attr('max'));
-        var value = parseInt(input.val());
-        if (value < max) {
-            input.val(value + 1);
-        }
-    });
-
+    $('.quantity-plus').click(function () {
+    let input = $(this).siblings('.quantity-input');
+    let value = parseInt(input.val()) || 0;
+    input.val(value + 1);
+});
     $('.quantity-minus').click(function() {
         var input = $(this).siblings('.quantity-input');
         var value = parseInt(input.val());
@@ -269,6 +275,36 @@ $(document).ready(function() {
             input.val(value - 1);
         }
     });
+    $('.quantity-input').on('input', function() {
+    let value = parseInt($(this).val()) || 1;
+    let max = parseInt($(this).attr('max'));
+
+    if (value < 1) {
+        value = 1;
+    }
+    $(this).val(value);
+});
+$('form[action="/cart/add"]').submit(function(e) {
+
+    let input = $('.quantity-input');
+    let quantity = parseInt(input.val());
+    let max = parseInt(input.attr('max'));
+
+    if (quantity < 1) {
+        e.preventDefault();
+        alert('Số lượng không hợp lệ');
+        return;
+    }
+
+    if (quantity > max) {
+        e.preventDefault();
+        return;
+    }
+
+});
+    $('#buy-now-form').submit(function() {
+    $('#buy-now-quantity').val($('.quantity-input').val());
+});
     $('.rating-input input').change(function() {
         var rating = $(this).val();
         $('.rating-input .star-label').removeClass('active');

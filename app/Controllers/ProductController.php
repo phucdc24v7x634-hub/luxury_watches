@@ -9,19 +9,32 @@ use App\Models\Review;
 
 class ProductController extends Controller {
     public function index() {
-        $category_id = $_GET['category'] ?? null;
+        $category = $_GET['category'] ?? null;
         $brand_id = $_GET['brand'] ?? null;
         $search = $_GET['search'] ?? null;
         $sort = $_GET['sort'] ?? 'newest';
-
+        $selectedCategory = '';
         $query = "SELECT * FROM products WHERE status = 'active'";
         $params = [];
+       if ($category) {
+    if (is_numeric($category)) {
+        $query .= " AND category_id = ?";
+        $params[] = $category;
+        $selectedCategory = $category;
+    } else {
+        $map = [
+            'men' => 1,
+            'couple' => 2,
+            'women' => 3
+        ];
 
-        if ($category_id) {
+        if (isset($map[$category])) {
             $query .= " AND category_id = ?";
-            $params[] = $category_id;
+            $params[] = $map[$category];
+            $selectedCategory = $map[$category];
         }
-
+    }
+}
         if ($brand_id) {
             $query .= " AND brand_id = ?";
             $params[] = $brand_id;
@@ -58,7 +71,7 @@ class ProductController extends Controller {
             'products' => $products,
             'categories' => $categories,
             'brands' => $brands,
-            'selectedCategory' => $category_id,
+            'selectedCategory' => $selectedCategory,
             'selectedBrand' => $brand_id,
             'searchTerm' => $search,
             'sortBy' => $sort,

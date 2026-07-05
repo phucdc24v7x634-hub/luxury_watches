@@ -22,11 +22,13 @@
                             <i class="fas fa-shopping-bag me-2"></i>Đơn Hàng
                         </a>
                     </li>
+                    <?php if (\App\Middleware\Auth::canManageUsers()): ?>
                     <li class="nav-item">
                         <a href="/admin/users" class="nav-link active">
                             <i class="fas fa-users me-2"></i>Người Dùng
                         </a>
                     </li>
+                    <?php endif; ?>
                     <li class="nav-item mt-4">
                         <a href="/" class="nav-link text-warning">
                             <i class="fas fa-home me-2"></i>Về Trang Chủ
@@ -47,13 +49,13 @@
                     <?php unset($_SESSION['success']); ?>
                 <?php endif; ?>
 
-                <?php if (isset($_SESSION['error'])): ?>
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <?= $_SESSION['error'] ?>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                    <?php unset($_SESSION['error']); ?>
-                <?php endif; ?>
+              <?php if (isset($_SESSION['error'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <?= $_SESSION['error'] ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['error']); ?>
+            <?php endif; ?>
 
                 <div class="card">
                     <div class="card-body">
@@ -82,7 +84,8 @@
                                                 <form action="/admin/users/update/<?= $user->id ?>" method="POST" class="d-inline">
                                                     <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
                                                     <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
-                                                        <option value="customer" <?= $user->role === 'customer' ? 'selected' : '' ?>>User</option>
+                                                        <option value="customer" <?= $user->role === 'customer' ? 'selected' : '' ?>>Khách hàng</option>
+                                                        <option value="staff" <?= $user->role === 'staff' ? 'selected' : '' ?>>Nhân viên</option>
                                                         <option value="admin" <?= $user->role === 'admin' ? 'selected' : '' ?>>Admin</option>
                                                     </select>
                                                 </form>
@@ -93,18 +96,12 @@
                                                     <a href="/admin/users/show/<?= $user->id ?>" class="btn btn-outline-primary">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
-                                                    <?php if ($user->id != ($_SESSION['user_id'] ?? 0)): ?>
                                                     <form action="/admin/users/delete/<?= $user->id ?>" method="POST" class="d-inline">
                                                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
                                                         <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Xóa người dùng này?')">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
-                                                    </form>
-                                                    <?php else: ?>
-                                                    <button class="btn btn-outline-secondary" disabled title="Không thể xóa chính mình">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                    <?php endif; ?>
+                                                    </form>                     
                                                 </div>
                                             </td>
                                         </tr>

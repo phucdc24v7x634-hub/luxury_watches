@@ -41,7 +41,7 @@
                         <img src="<?= asset('images/logorolex.jpg') ?>" class="mb-3" style="height:120px;width:145px" alt="Rolet Logo">
                         <h5 class="card-title">Dòng Rolex Classic</h5>
                         <p class="text-muted">Thanh lịch và tinh tế với thiết kế cổ điển</p>
-                        <a href="/products?brand=rolet" class="btn btn-outline-primary">Khám phá</a>
+                       <a href="/products?brand=1" class="btn btn-outline-primary">Khám phá</a>
                     </div>
                 </div>
             </div>
@@ -52,7 +52,7 @@
                         <img src="<?= asset('images/logo_omega.jpg') ?>" class="mb-3" style="height:120px;width:120px" alt="Omega Logo">
                         <h5 class="card-title">Dòng Omega Sport</h5>
                         <p class="text-muted">Mạnh mẽ và năng động cho cuộc sống hiện đại</p>
-                        <a href="/products?brand=omega" class="btn btn-outline-primary">Khám phá</a>
+                        <a href="/products?brand=2" class="btn btn-outline-primary">Khám phá</a>
                     </div>
                 </div>
             </div>
@@ -63,7 +63,7 @@
                         <img src="<?= asset('images/logo_cartier.jpg') ?>" class="mb-3" style="height:120px;width:110px" alt="Carrier Logo">
                         <h5 class="card-title">Dòng Carrier Luxury</h5>
                         <p class="text-muted">Sang trọng đẳng cấp dành cho giới thượng lưu</p>
-                        <a href="/products?brand=carrier" class="btn btn-outline-primary">Khám phá</a>
+                        <a href="/products?brand=3" class="btn btn-outline-primary">Khám phá</a>
                     </div>
                 </div>
             </div>

@@ -5,6 +5,20 @@
     <div class="col-12">
         <h1 class="h2 mb-4">Giỏ hàng</h1>
     </div>
+    <?php if (!empty($errors)): ?>
+    <div class="alert alert-danger">
+        <?php foreach ($errors as $error): ?>
+            <div><?= $this->e($error) ?></div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+
+<?php if (!empty($_SESSION['success'])): ?>
+    <div class="alert alert-success">
+        <?= $this->e($_SESSION['success']) ?>
+    </div>
+    <?php unset($_SESSION['success']); ?>
+<?php endif; ?>
 </div>
 
 <?php if (count($cartItems) === 0): ?>
@@ -12,7 +26,7 @@
     <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
     <h3>Giỏ hàng của bạn đang trống</h3>
     <p class="text-muted mb-4">Hãy khám phá các sản phẩm và thêm vào giỏ hàng!</p>
-    <a href="/products" class="btn btn-primary btn-lg">Tiếp tục mua sắm</a>
+    <a href="/products" class="btn btn-primary btn-lg">Mua sắm ngay</a>
 </div>
 <?php else: ?>
 <div class="row">

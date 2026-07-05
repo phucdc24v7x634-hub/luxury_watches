@@ -22,11 +22,13 @@
                             <i class="fas fa-shopping-bag me-2"></i>Đơn Hàng
                         </a>
                     </li>
+                    <?php if (\App\Middleware\Auth::canManageUsers()): ?>
                     <li class="nav-item">
                         <a href="/admin/users" class="nav-link text-white">
                             <i class="fas fa-users me-2"></i>Người Dùng
                         </a>
                     </li>
+                    <?php endif; ?>
                     <li class="nav-item mt-4">
                         <a href="/" class="nav-link text-warning">
                             <i class="fas fa-home me-2"></i>Về Trang Chủ
@@ -46,7 +48,13 @@
                     </div>
                     <?php unset($_SESSION['success']); ?>
                 <?php endif; ?>
-
+                <?php if (isset($_SESSION['error']) && !empty($_SESSION['error'])): ?>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <?= $_SESSION['error'] ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <?php unset($_SESSION['error']); ?>
+                <?php endif; ?>
                 <div class="card">
                     <div class="card-body">
                         <?php if (!empty($orders)): ?>

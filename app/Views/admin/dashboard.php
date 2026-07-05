@@ -22,11 +22,13 @@
                             <i class="fas fa-shopping-bag me-2"></i>Đơn Hàng
                         </a>
                     </li>
+                    <?php if (\App\Middleware\Auth::canManageUsers()): ?>
                     <li class="nav-item">
                         <a href="/admin/users" class="nav-link text-white">
                             <i class="fas fa-users me-2"></i>Người Dùng
                         </a>
                     </li>
+                    <?php endif; ?>
                     <li class="nav-item mt-4">
                         <a href="/" class="nav-link text-warning">
                             <i class="fas fa-home me-2"></i>Về Trang Chủ

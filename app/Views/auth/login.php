@@ -9,17 +9,15 @@
             </div>
             <div class="card-body">
                 <form action="/login" method="POST">
-                    <?= csrf_field() ?>
-                    
+                    <?= csrf_field() ?>       
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control <?= isset($errors['email']) ? 'is-invalid' : '' ?>" 
-                               id="email" name="email" value="<?= old('email') ?>" required>
-                        <?php if (isset($errors['email'])): ?>
-                        <div class="invalid-feedback"><?= $this->e($errors['email']) ?></div>
-                        <?php endif; ?>
-                    </div>
-
+                    <label for="username" class="form-label">Tên đăng nhập</label>
+                    <input type="text" class="form-control <?= isset($errors['username']) ? 'is-invalid' : '' ?>" 
+                        id="username" name="username" value="<?= old('username') ?>" required>
+                    <?php if (isset($errors['username'])): ?>
+                    <div class="invalid-feedback"><?= $this->e($errors['username']) ?></div>
+                    <?php endif; ?>
+                </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Mật khẩu</label>
                         <input type="password" class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>" 

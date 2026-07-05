@@ -49,7 +49,7 @@
         <p class="fw-bold">Hàng chính hãng</p>
     </div>
     <div class="col-md-3 text-center">
-        <div class="counter h2 text-primary mb-2">5+</div>
+        <div class="counter h2 text-primary mb-2">10+</div>
         <p class="fw-bold">Năm kinh nghiệm</p>
     </div>
     <div class="col-md-3 text-center">

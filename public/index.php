@@ -34,7 +34,8 @@ $router->post('/admin/users/delete/(\d+)', [App\Controllers\AdminController::cla
 $router->get('/admin/users/show/(\d+)', [App\Controllers\AdminController::class, 'showUser']);
 $router->get('/', [App\Controllers\HomeController::class, 'index']);
 $router->get('/about', [App\Controllers\HomeController::class, 'about']);
-$router->get('/contact', [App\Controllers\HomeController::class, 'contact']);
+$router->get('/contact', [App\Controllers\ContactController::class, 'index']);
+$router->post('/contact', [App\Controllers\ContactController::class, 'send']);
 $router->get('/products', [App\Controllers\ProductController::class, 'index']);
 $router->get('/products/(\d+)', [App\Controllers\ProductController::class, 'show']);
 $router->get('/search', [App\Controllers\ProductController::class, 'search']);
@@ -46,6 +47,8 @@ $router->post('/cart/clear', [App\Controllers\CartController::class, 'clear']);
 $router->get('/cart/count', [App\Controllers\CartController::class, 'getCartCount']);
 $router->get('/checkout', [App\Controllers\OrderController::class, 'checkout']);
 $router->post('/orders', [App\Controllers\OrderController::class, 'placeOrder']);
+$router->post('/buy-now', [App\Controllers\OrderController::class, 'buyNow']);
+$router->post('/buy-now/order', [App\Controllers\OrderController::class, 'placeBuyNowOrder']);
 $router->get('/orders/(\d+)', [App\Controllers\OrderController::class, 'show']);
 $router->get('/orders', [App\Controllers\OrderController::class, 'history']);
 $router->get('/orders/history', [App\Controllers\OrderController::class, 'history']);
@@ -59,4 +62,5 @@ $router->set404(function() {
     echo "Requested URL: " . ($_SERVER['REQUEST_URI'] ?? 'N/A') . "<br>";
     echo "If you see this, routing is working but the route doesn't exist.";
 });
+
 $router->dispatch();

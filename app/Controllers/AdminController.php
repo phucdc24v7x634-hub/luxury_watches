@@ -12,10 +12,9 @@ use App\Middleware\Auth;
 class AdminController extends Controller {
     public function __construct() {
         parent::__construct();
-        
-        if (!Auth::isAdmin()) {
-            $this->redirect('/login');
-        }
+        if (!Auth::isAdminOrStaff()) {
+    $this->redirect('/login');
+}
     }
     public function dashboard() {
         $totalProducts = count(Product::all());
@@ -76,49 +75,38 @@ class AdminController extends Controller {
 
    public function storeProduct() {
     $category_id = $_POST['category_id'] ?? '';
-    if ($category_id === '') {
-        $_SESSION['error_category'] = 'Vui lòng chọn danh mục sản phẩm!';
-        $categories = Category::all();
-        $brands = Brand::all();
-        echo $this->views->render('admin/product_form', [
-            'title' => 'Thêm Sản Phẩm - Luxury Watches',
-            'product' => null,
-            'categories' => $categories,
-            'brands' => $brands
-        ]);
-        return;
-    }
-
     $brand_id = $_POST['brand_id'] ?? '';
-    if ($brand_id === '') {
-        $_SESSION['error_brand'] = 'Vui lòng chọn thương hiệu sản phẩm!';
-        $categories = Category::all();
-        $brands = Brand::all();
-        echo $this->views->render('admin/product_form', [
-            'title' => 'Thêm Sản Phẩm - Luxury Watches',
-            'product' => null,
-            'categories' => $categories,
-            'brands' => $brands
-        ]);
+    $sku = trim($_POST['sku'] ?? '');
+    $existSku = Product::where('sku', $sku);
+    if (!empty($existSku)) {
+        $_SESSION['error'] = 'Mã sản phẩm đã tồn tại!';
+        $this->redirect('/admin/products/create');
         return;
     }
-    $brand = Brand::find($brand_id);
-    $prefix = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $brand->name));
-    $allProducts = Product::all();
-    $lastId = 0;
-    foreach ($allProducts as $product) {
-        if ($product->id > $lastId) {
-            $lastId = $product->id;
-        }
+    $price = (float)($_POST['price'] ?? 0);
+    $originalPrice = (float)($_POST['original_price'] ?? 0);
+    if ($price <= 0) {
+        $_SESSION['error'] = 'Giá bán phải lớn hơn 0!';
+        $this->redirect('/admin/products/create');
+        return;
     }
-    $nextId = $lastId + 1;
-    $sku = $prefix . str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
+    if ($originalPrice <= 0) {
+        $_SESSION['error'] = 'Giá gốc phải lớn hơn 0!';
+        $this->redirect('/admin/products/create');
+        return;
+    }
+
+    if ($originalPrice < $price) {
+        $_SESSION['error'] = 'Giá gốc không được thấp hơn giá bán!';
+        $this->redirect('/admin/products/create');
+        return;
+    }
     $data = [
         'name' => $_POST['name'] ?? '',
         'description' => $_POST['description'] ?? '',
-        'price' => $_POST['price'] ?? 0,
-        'original_price' => $_POST['original_price'] ?? 0,
+        'price' => $price,
+        'original_price' => $originalPrice,
         'category_id' => $category_id,
         'brand_id' => $brand_id,
         'sku' => $sku,
@@ -126,7 +114,6 @@ class AdminController extends Controller {
         'status' => $_POST['status'] ?? 'active',
         'featured' => isset($_POST['featured']) ? 1 : 0
     ];
-
     if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
         $uploadDir = 'uploads/';
         if (!is_dir($uploadDir)) {
@@ -177,39 +164,39 @@ public function updateProduct($id) {
     if (!$product) {
         $this->redirect('/admin/products');
     }
-    $category_id = $_POST['category_id'] ?? '';
-    if ($category_id === '') {
-        $_SESSION['error_category'] = 'Vui lòng chọn danh mục sản phẩm!';
-        $categories = Category::all();
-        $brands = Brand::all();
-        echo $this->views->render('admin/product_form', [
-            'title' => 'Chỉnh Sửa Sản Phẩm - Luxury Watches',
-            'product' => $product,
-            'categories' => $categories,
-            'brands' => $brands
-        ]);
-        return;
-    }
-     $brand_id = $_POST['brand_id'] ?? '';
-    if ($brand_id === '') {
-        $_SESSION['error_brand'] = 'Vui lòng chọn thương hiệu sản phẩm!';
-        $categories = Category::all();
-        $brands = Brand::all();
-        echo $this->views->render('admin/product_form', [
-            'title' => 'Chỉnh Sửa Sản Phẩm - Luxury Watches',
-            'product' => $product,
-            'categories' => $categories,
-            'brands' => $brands
-        ]);
-        return;
-    }
     $product->name = $_POST['name'] ?? $product->name;
     $product->description = $_POST['description'] ?? $product->description;
-    $product->price = $_POST['price'] ?? $product->price;
-    $product->original_price = $_POST['original_price'] ?? $product->original_price;
+    $price = (float)($_POST['price'] ?? 0);
+    $originalPrice = (float)($_POST['original_price'] ?? 0);
+    if ($price <= 0) {
+        $_SESSION['error'] = 'Giá bán phải lớn hơn 0!';
+        $this->redirect('/admin/products/edit/' . $id);
+        return;
+    }
+    if ($originalPrice <= 0) {
+        $_SESSION['error'] = 'Giá gốc phải lớn hơn 0!';
+        $this->redirect('/admin/products/edit/' . $id);
+        return;
+    }
+    if ($originalPrice < $price) {
+        $_SESSION['error'] = 'Giá gốc không được thấp hơn giá bán!';
+        $this->redirect('/admin/products/edit/' . $id);
+        return;
+    }
+    $product->price = $price;
+    $product->original_price = $originalPrice;
     $product->category_id = $_POST['category_id'] ?? $product->category_id;
     $product->brand_id = $_POST['brand_id'] ?? $product->brand_id;
-    $product->sku = $_POST['sku'] ?? $product->sku;
+    $sku = trim($_POST['sku'] ?? '');
+    $existSku = Product::where('sku', $sku);
+    foreach ($existSku as $item) {
+        if ($item->id != $id) {
+            $_SESSION['error'] = 'Mã sản phẩm đã tồn tại!';
+            $this->redirect('/admin/products/edit/' . $id);
+            return;
+        }
+    }
+    $product->sku = $sku;
     $product->stock = $_POST['stock'] ?? $product->stock;
     $product->status = $_POST['status'] ?? $product->status;
     $product->featured = isset($_POST['featured']) ? 1 : 0;
@@ -265,65 +252,153 @@ public function updateProduct($id) {
             'orders' => $orders
         ]);
     }
-
-    public function updateOrderStatus($id) {
-        $order = Order::find($id);
-        
-        if ($order && isset($_POST['status'])) {
-            $order->status = $_POST['status'];
-            $order->save();
-            $_SESSION['success'] = 'Cập nhật trạng thái đơn hàng thành công!';
-        }
-
-        $this->redirect('/admin/orders');
+    public function updateOrderStatus($id)
+{
+    $order = Order::find($id);
+    $returnUrl = $_SERVER['HTTP_REFERER'] ?? '/admin/orders';
+    if (!$order || !isset($_POST['status'])) {
+        $_SESSION['error'] = 'Không tìm thấy đơn hàng!';
+        return $this->redirect($returnUrl);
     }
 
+    $oldStatus = $order->status;
+    $newStatus = $_POST['status'];
+    if ($oldStatus === $newStatus) {
+        return $this->redirect($returnUrl);
+    }
+
+    if ($newStatus === 'cancelled' && $oldStatus !== 'cancelled') {
+
+        foreach ($order->items() as $item) {
+            $product = $item->product();
+
+            if ($product) {
+                $product->stock += $item->quantity;
+                $product->save();
+            }
+        }
+    }
+    if ($oldStatus === 'cancelled' && $newStatus !== 'cancelled') {
+
+        foreach ($order->items() as $item) {
+            $product = $item->product();
+
+            if (!$product) {
+                $_SESSION['error'] = 'Sản phẩm không còn tồn tại!';
+                return $this->redirect($returnUrl);
+            }
+
+            if ($product->stock < $item->quantity) {
+                $_SESSION['error'] =
+                    'Không đủ tồn kho để khôi phục đơn hàng #' .
+                    $order->order_number;
+
+                return $this->redirect($returnUrl);
+            }
+        }
+        foreach ($order->items() as $item) {
+            $product = $item->product();
+
+            $product->stock -= $item->quantity;
+            $product->save();
+        }
+    }
+
+    $order->status = $newStatus;
+    $order->save();
+
+    $_SESSION['success'] = 'Cập nhật trạng thái đơn hàng thành công!';
+    return $this->redirect($returnUrl);
+}
     public function deleteOrder($id) {
-        $order = Order::find($id);
-        
-        if ($order) {
-            $order->delete();
-            $_SESSION['success'] = 'Xóa đơn hàng thành công!';
-        }
-
-        $this->redirect('/admin/orders');
+    $order = Order::find($id);
+    $returnUrl = $_SERVER['HTTP_REFERER'] ?? '/admin/orders';
+    if (!$order) {
+        $_SESSION['error'] = 'Không tìm thấy đơn hàng!';
+        return $this->redirect($returnUrl);
     }
+    if (!in_array($order->status, ['delivered', 'cancelled'])) {
+        $_SESSION['error'] = 'Chỉ được xóa đơn hàng đã giao hoặc đã hủy!';
+        return $this->redirect($returnUrl);
+    }
+    $order->delete();
+    $_SESSION['success'] = 'Xóa đơn hàng thành công!';
+    $this->redirect($returnUrl);
+}
     public function users() {
-        $users = User::all();
+    if (Auth::role() != 'admin') {
+    $_SESSION['error'] = 'Bạn không có quyền truy cập chức năng này!';
+    $this->redirect('/admin');
+    return;
+}
+    $users = User::all();
+    echo $this->views->render('admin/users', [
+        'title' => 'Quản Lý Người Dùng - Luxury Watches',
+        'users' => $users
+    ]);
+}
 
-        echo $this->views->render('admin/users', [
-            'title' => 'Quản Lý Người Dùng - Luxury Watches',
-            'users' => $users
-        ]);
-    }
-
-    public function updateUserRole($id) {
-        $user = User::find($id);
-        
-        if ($user && isset($_POST['role'])) {
-            $user->role = $_POST['role'];
-            $user->save();
-            $_SESSION['success'] = 'Cập nhật vai trò thành công!';
-        }
-
-        $this->redirect('/admin/users');
-    }
-
-    public function deleteUser($id) {
-        $user = User::find($id);
-        
-        if ($user && $user->id != $_SESSION['user_id']) { 
-            $user->delete();
-            $_SESSION['success'] = 'Xóa người dùng thành công!';
-        } else {
-            $_SESSION['error'] = 'Không thể xóa tài khoản của chính mình!';
-        }
-
-        $this->redirect('/admin/users');
-    }
-    public function showUser($id) {
+    public function updateUserRole($id)
+{
+    if (Auth::role() != 'admin') {
+    $_SESSION['error'] = 'Bạn không có quyền truy cập chức năng này!';
+    $this->redirect('/admin');
+    return;
+}
     $user = User::find($id);
-    
+    $returnUrl = $_SERVER['HTTP_REFERER'] ?? '/admin/users';
+    if (!$user || !isset($_POST['role'])) {
+        $this->redirect('/admin/users');
+        return;
+    }
+    if ($user->id == $_SESSION['user_id']) {
+    $_SESSION['error'] = 'Admin không thể thay đổi quyền của chính mình!';
+    $this->redirect($returnUrl);
+    return;
+}
+    if ($_POST['role'] == 'admin' && $user->role != 'admin') {
+    $_SESSION['error'] = 'Hệ thống chỉ cho phép tồn tại 01 Admin. Không thể cấp thêm quyền Admin!';
+    $this->redirect($returnUrl);
+    return;
+}
+    $user->role = $_POST['role'];
+    $user->save();
+
+    $_SESSION['success'] = 'Cập nhật quyền thành công!';
+    $this->redirect($returnUrl);
+}
+    public function deleteUser($id)
+{
+    if (Auth::role() != 'admin') {
+        $_SESSION['error'] = 'Bạn không có quyền truy cập chức năng này!';
+        $this->redirect('/admin');
+        return;
+    }
+    $user = User::find($id);
+    $returnUrl = $_SERVER['HTTP_REFERER'] ?? '/admin/users';
+    if (!$user) {
+    $_SESSION['error'] = 'Không tìm thấy người dùng!';
+    $this->redirect($returnUrl);
+    return;
+}
+    if ($user->role == 'admin') {
+    $_SESSION['error'] = 'Không thể xóa tài khoản Admin!';
+    $this->redirect($returnUrl);
+    return;
+}
+    if ($user && $user->id != $_SESSION['user_id']) {
+        $user->delete();
+        $_SESSION['success'] = 'Xóa người dùng thành công!';
+    } 
+    $this->redirect($returnUrl);
+}
+    public function showUser($id) {
+    if (Auth::role() != 'admin') {
+    $_SESSION['error'] = 'Bạn không có quyền truy cập chức năng này!';
+    $this->redirect('/admin');
+    return;
+}
+    $user = User::find($id);
     if (!$user) {
         $_SESSION['error'] = 'Không tìm thấy người dùng!';
         $this->redirect('/admin/users');
